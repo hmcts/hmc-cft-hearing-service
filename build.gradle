@@ -277,7 +277,7 @@ task runAndPublishConsumerPactTests(type: Test) {
   include "uk/gov/hmcts/reform/hmc/consumer/**"
 }
 
-runAndPublishConsumerPactTests.finalizedBy pactPublish
+runAndPublishConsumerPactTests.finalizedBy 'pactPublish'
 
 task runProviderPactVerification(type:Test) {
   description = "Runs provider pact Tests"
@@ -452,6 +452,8 @@ pact {
   publish {
     pactDirectory = 'build/pacts'
     pactBrokerUrl = System.getenv("PACT_BROKER_URL") ?: 'http://localhost:80'
+    pactBrokerUsername = System.getenv('PACT_BROKER_USERNAME')
+    pactBrokerPassword = System.getenv('PACT_BROKER_PASSWORD')
     tags = [System.getenv("PACT_BRANCH_NAME") ?: 'Dev']
     version = '0.0.1'
   }
