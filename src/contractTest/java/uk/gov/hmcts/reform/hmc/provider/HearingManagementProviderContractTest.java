@@ -58,9 +58,7 @@ import static uk.gov.hmcts.reform.hmc.service.AccessControlServiceImpl.HEARING_V
 
 @Provider(BasePactTesting.PROVIDER_NAME)
 @PactBroker(
-    scheme = "${PACT_BROKER_SCHEME:http}",
-    host = "${PACT_BROKER_URL:localhost}",
-    port = "${PACT_BROKER_PORT:}",
+    url = "${PACT_BROKER_URL:http://localhost:80}",
     consumers = {"civil_service"},
     consumerVersionSelectors = {@VersionSelector(tag = "master", consumer = "civil_service")}
 )
