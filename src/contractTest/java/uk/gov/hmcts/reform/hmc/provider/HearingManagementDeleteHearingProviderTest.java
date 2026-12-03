@@ -30,10 +30,10 @@ import static org.mockito.Mockito.reset;
 @TestPropertySource("/contract-test.properties")
 @ExtendWith(SpringExtension.class)
 @Provider(BasePactTesting.PROVIDER_NAME)
-@PactBroker(scheme = "${PACT_BROKER_SCHEME:http}",
-    host = "${PACT_BROKER_URL:localhost}",
-    port = "${PACT_BROKER_PORT:}",
-    consumerVersionSelectors = {@VersionSelector(tag = "master")})
+@PactBroker(url = "${PACT_BROKER_URL:http://localhost:80}",
+    consumerVersionSelectors = {
+        @VersionSelector(tag = "master", consumer = BasePactTesting.CONSUMER_NAME)
+    })
 @IgnoreNoPactsToVerify
 public class HearingManagementDeleteHearingProviderTest {
 
