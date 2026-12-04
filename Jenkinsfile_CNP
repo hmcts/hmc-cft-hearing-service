@@ -10,7 +10,7 @@ properties(
     ]
 )
 
-@Library("Infrastructure@2.14.0")
+@Library("Infrastructure@2.16.0")
 
 import uk.gov.hmcts.contino.GradleBuilder
 
