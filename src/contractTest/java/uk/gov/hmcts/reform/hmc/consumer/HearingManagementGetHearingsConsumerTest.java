@@ -5,6 +5,7 @@ import au.com.dius.pact.consumer.dsl.PactDslJsonBody;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import io.restassured.RestAssured;
@@ -22,11 +23,10 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(PactConsumerTestExt.class)
+@PactTestFor(pactVersion = PactSpecVersion.V3)
 public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
 
     private static final String PATH_HEARINGS = "/hearings";
-    private static final String VALID_CASE_REF = "9372710950276233";
-    private static final String VALID_CASE_STATUS = "LISTED";
     private static final String INVALID_CASE_REF = "9372710950276230";
 
     private static final String FIELD_STATUS = "status";
@@ -53,7 +53,7 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
                 .headers(headers)
                 .willRespondWith()
                 .status(HttpStatus.OK.value())
-                .body(HearingResponsePactUtil.generateGetHearingsJsonBody(MSG_200_GET_HEARINGS, VALID_CASE_REF))
+                .body(HearingResponsePactUtil.generateGetHearingsJsonBody(VALID_CASE_REF))
             .toPact();
     }
 
@@ -74,8 +74,7 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
                 .headers(headers)
                 .willRespondWith()
                 .status(HttpStatus.OK.value())
-                .body(HearingResponsePactUtil.generateGetHearingsJsonBody(MSG_200_GET_HEARINGS, VALID_CASE_REF,
-                        VALID_CASE_STATUS))
+                .body(HearingResponsePactUtil.generateGetHearingsJsonBody(VALID_CASE_REF, VALID_CASE_STATUS))
                 .toPact();
     }
 
@@ -96,9 +95,8 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
             .willRespondWith()
             .status(HttpStatus.BAD_REQUEST.value())
             .body(new PactDslJsonBody()
-                      .stringType("message", MSG_400_GET_HEARINGS)
                       .stringValue(FIELD_STATUS, BAD_REQUEST)
-                      .eachLike("errors", 1)
+                      .array("errors").stringType("Invalid case reference")
                       .closeArray())
             .toPact();
     }
@@ -121,9 +119,8 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
                 .willRespondWith()
                 .status(HttpStatus.BAD_REQUEST.value())
                 .body(new PactDslJsonBody()
-                        .stringType("message", MSG_400_GET_HEARINGS)
                         .stringValue(FIELD_STATUS, BAD_REQUEST)
-                        .eachLike("errors", 1)
+                        .array("errors").stringType("Invalid case reference")
                         .closeArray())
                 .toPact();
     }
@@ -151,7 +148,6 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
         assertThat(response.getString("caseHearings")).isNotEmpty();
         assertThat(response.getString("caseRef")).isNotEmpty();
         assertThat(response.getString("hmctsServiceCode")).isNotEmpty();
-        assertThat(response.getString("status_message")).isEqualTo(MSG_200_GET_HEARINGS);
     }
 
     /**
@@ -178,7 +174,6 @@ public class HearingManagementGetHearingsConsumerTest extends BasePactTesting {
         assertThat(response.getString("caseHearings")).isNotEmpty();
         assertThat(response.getString("caseRef")).isNotEmpty();
         assertThat(response.getString("hmctsServiceCode")).isNotEmpty();
-        assertThat(response.getString("status_message")).isEqualTo(MSG_200_GET_HEARINGS);
     }
 
     /**

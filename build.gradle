@@ -227,7 +227,7 @@ ext {
   set('springCloudVersion', '2025.0.0')
   set('snakeyaml.version', '2.3')
   set('jackson.version', '2.18.9')
-  set('diuspactproviderVersion', '4.1.43')
+  set('diuspactproviderVersion', '4.6.20')
   set('log4j2.version', '2.25.5')
   set('commons-lang3.version', '3.18.0')
   set('tomcat.version', '10.1.59')
@@ -277,10 +277,12 @@ task runAndPublishConsumerPactTests(type: Test) {
   include "uk/gov/hmcts/reform/hmc/consumer/**"
 }
 
-runAndPublishConsumerPactTests.finalizedBy pactPublish
+runAndPublishConsumerPactTests.finalizedBy 'pactPublish'
 
 task runProviderPactVerification(type:Test) {
   description = "Runs provider pact Tests"
+  // Broker pacts can change independently of the local test sources.
+  outputs.upToDateWhen { false }
   useJUnitPlatform()
   testClassesDirs = sourceSets.contractTest.output.classesDirs
   classpath = sourceSets.contractTest.runtimeClasspath
@@ -397,7 +399,6 @@ dependencies {
 
   contractTestImplementation sourceSets.main.runtimeClasspath
   contractTestImplementation sourceSets.test.runtimeClasspath
-  contractTestImplementation group: 'au.com.dius.pact.consumer', name: 'java8', version: diuspactproviderVersion
   contractTestImplementation group: 'au.com.dius.pact.consumer', name: 'junit5', version: diuspactproviderVersion
   contractTestImplementation group: 'au.com.dius.pact.provider', name: 'junit5', version: diuspactproviderVersion
   contractTestImplementation group: 'au.com.dius.pact.provider', name: 'spring', version: diuspactproviderVersion
@@ -453,6 +454,8 @@ pact {
   publish {
     pactDirectory = 'build/pacts'
     pactBrokerUrl = System.getenv("PACT_BROKER_URL") ?: 'http://localhost:80'
+    pactBrokerUsername = System.getenv('PACT_BROKER_USERNAME')
+    pactBrokerPassword = System.getenv('PACT_BROKER_PASSWORD')
     tags = [System.getenv("PACT_BRANCH_NAME") ?: 'Dev']
     version = '0.0.1'
   }
