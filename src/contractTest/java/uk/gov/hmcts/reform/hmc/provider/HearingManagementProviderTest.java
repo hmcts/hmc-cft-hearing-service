@@ -42,7 +42,7 @@ import static uk.gov.hmcts.reform.hmc.service.AccessControlServiceImpl.HEARING_V
 @PactBroker(url = "${PACT_BROKER_URL:http://localhost:80}",
     consumerVersionSelectors = {@VersionSelector(tag = "master", consumer = BasePactTesting.CONSUMER_NAME)})
 @IgnoreNoPactsToVerify
-class HearingManagementConsumerProviderTest extends BasePactTesting {
+class HearingManagementProviderTest extends BasePactTesting {
 
     private static final long HEARING_ID = 2000000001L;
     private final HearingManagementService hearingManagementService = mock(HearingManagementService.class);
