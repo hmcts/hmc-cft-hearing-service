@@ -281,6 +281,8 @@ runAndPublishConsumerPactTests.finalizedBy 'pactPublish'
 
 task runProviderPactVerification(type:Test) {
   description = "Runs provider pact Tests"
+  // Broker pacts can change independently of the local test sources.
+  outputs.upToDateWhen { false }
   useJUnitPlatform()
   testClassesDirs = sourceSets.contractTest.output.classesDirs
   classpath = sourceSets.contractTest.runtimeClasspath
