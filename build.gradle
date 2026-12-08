@@ -384,7 +384,7 @@ dependencies {
   annotationProcessor group: 'org.projectlombok', name: 'lombok', version: lombok
   annotationProcessor group: 'org.projectlombok', name: 'lombok-mapstruct-binding', version: '0.2.0'
   annotationProcessor group: 'org.mapstruct', name: 'mapstruct-processor', version: mapstruct
-  compileOnly group: 'org.jetbrains.kotlin', name: 'kotlin-stdlib', version: '2.2.10'
+  compileOnly group: 'org.jetbrains.kotlin', name: 'kotlin-stdlib', version: '2.5.0'
   runtimeOnly group: 'org.postgresql', name: 'postgresql', version: '42.7.15'
 
 
