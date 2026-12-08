@@ -2,7 +2,6 @@ package uk.gov.hmcts.reform.hmc.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
@@ -33,7 +32,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static uk.gov.hmcts.reform.hmc.constants.Constants.HMC;
-import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_AUDIT_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_SUCCESS_MESSAGE;
@@ -63,19 +61,21 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
     private final ObjectMapper objectMapper;
     private final SecurityUtils securityUtils;
     private final ApplicationParams applicationParams;
+    private final ManageExceptionItemService manageExceptionItemService;
 
     public ManageExceptionsServiceImpl(HearingStatusAuditService hearingStatusAuditService,
                                        HearingRepository hearingRepository, ObjectMapper objectMapper,
-                                       SecurityUtils securityUtils, ApplicationParams applicationParams) {
+                                       SecurityUtils securityUtils, ApplicationParams applicationParams,
+                                       ManageExceptionItemService manageExceptionItemService) {
         this.hearingStatusAuditService = hearingStatusAuditService;
         this.hearingRepository = hearingRepository;
         this.objectMapper = objectMapper;
         this.securityUtils = securityUtils;
         this.applicationParams = applicationParams;
+        this.manageExceptionItemService = manageExceptionItemService;
     }
 
     @Override
-    @Transactional
     public ManageExceptionResponse manageExceptions(ManageExceptionRequest manageExceptionRequest,
                                                     String clientS2SToken) {
         String serviceName = securityUtils.getServiceNameFromS2SToken(clientS2SToken);
@@ -84,7 +84,10 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
         validateUniqueHearingIds(manageExceptionRequest);
 
         final List<Long> hearingIds = extractHearingIds(manageExceptionRequest.getSupportRequests());
-        final List<HearingEntity> hearingEntities = hearingRepository.getHearings(hearingIds);
+        final List<HearingEntity> hearingEntities =
+            manageExceptionItemService.getHearingsWithManageExceptionDetails(
+                hearingIds, manageExceptionRequest.getSupportRequests()
+            );
         final Map<String, HearingEntity> byId = hearingEntities.stream()
             .collect(Collectors.toUnmodifiableMap(entity -> String.valueOf(entity.getId()),
                                                   Function.identity()));
@@ -106,8 +109,34 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
                                   ManageRequestStatus.FAILURE.label, INVALID_HEARING_ID);
         }
 
+        try {
+            return manageExceptionItemService.executeInTransaction(
+                () -> processSingleInTransaction(entity, request, serviceName)
+            );
+        } catch (ValidationProcessingException e) {
+            throw e.original;
+        } catch (Exception e) {
+            log.error("DB commit failed for hearing ID {}: {}", entity.getId(), e.getMessage(), e);
+            JsonNode otherInfo = objectMapper.convertValue("DB commit failed: " + e.getMessage(), JsonNode.class);
+            manageExceptionItemService.executeInNewTransaction(() -> {
+                saveAuditEntity(entity, MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, serviceName, otherInfo);
+                return null;
+            });
+            return createResponse(String.valueOf(entity.getId()), ManageRequestStatus.FAILURE.label,
+                                  MANAGE_EXCEPTION_COMMIT_FAIL);
+        }
+    }
+
+    private SupportRequestResponse processSingleInTransaction(HearingEntity entity,
+                                                              SupportRequest request,
+                                                              String serviceName) {
         // Run validations; return first failure if any
-        Optional<String> maybeError = validate(entity, request);
+        Optional<String> maybeError;
+        try {
+            maybeError = validate(entity, request);
+        } catch (RuntimeException e) {
+            throw new ValidationProcessingException(e);
+        }
         if (maybeError.isPresent()) {
             return createResponse(request.getHearingId(), ManageRequestStatus.FAILURE.label, maybeError.get());
         }
@@ -118,19 +147,9 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
             ? entity.getLastGoodStatus()
             : request.getState();
 
-        try {
-            JsonNode otherInfo = objectMapper.convertValue(request.getNotes(), JsonNode.class);
-            saveHearingEntity(entity, newStatus);
-            saveAuditEntity(entity, MANAGE_EXCEPTION_AUDIT_EVENT, serviceName, otherInfo);
-            return success(entity.getId(), oldStatus, newStatus);
-        } catch (Exception e) {
-            log.error("DB commit failed for hearing ID {}: {}", entity.getId(), e.getMessage(), e);
-            // Audit the error
-            JsonNode otherInfo = objectMapper.convertValue("DB commit failed: " + e.getMessage(), JsonNode.class);
-            saveAuditEntity(entity, MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, serviceName, otherInfo);
-            return createResponse(String.valueOf(entity.getId()), ManageRequestStatus.FAILURE.label,
-                                  MANAGE_EXCEPTION_COMMIT_FAIL);
-        }
+        JsonNode otherInfo = objectMapper.convertValue(request.getNotes(), JsonNode.class);
+        manageExceptionItemService.updateAndAudit(entity, newStatus, serviceName, otherInfo);
+        return success(entity.getId(), oldStatus, newStatus);
     }
 
     private Optional<String> validate(HearingEntity entity, SupportRequest req) {
@@ -281,14 +300,6 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
         hearingStatusAuditService.saveAuditTriageDetailsForSupportTools(hearingStatusAuditContext);
     }
 
-    private void saveHearingEntity(HearingEntity hearingEntity, String newStatus) {
-        hearingEntity.setStatus(newStatus);
-        hearingEntity.setErrorCode(null);
-        hearingEntity.setErrorDescription(null);
-        hearingRepository.save(hearingEntity);
-        log.info("Hearing ID: {} updated to status: {}", hearingEntity.getId(), newStatus);
-    }
-
     private SupportRequestResponse success(Long id, String from, String to) {
         log.info("hearing ID: {} has valid details", id);
         String successMessage = String.format(MANAGE_EXCEPTION_SUCCESS_MESSAGE, id, from, to);
@@ -310,6 +321,15 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
             }
         }
         throw new IllegalArgumentException("Unknown ManageRequestAction label: " + label);
+    }
+
+    private static class ValidationProcessingException extends RuntimeException {
+        private final RuntimeException original;
+
+        private ValidationProcessingException(RuntimeException cause) {
+            super(cause);
+            this.original = cause;
+        }
     }
 
     @SafeVarargs

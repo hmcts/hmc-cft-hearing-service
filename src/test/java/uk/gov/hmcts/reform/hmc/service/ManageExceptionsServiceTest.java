@@ -33,6 +33,7 @@ import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,6 +41,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -51,6 +53,7 @@ import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.hmc.client.hmi.HearingCode.LISTED;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.HMC;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.IDAM_TECH_ADMIN_ROLE;
+import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_AUDIT_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_SUCCESS_MESSAGE;
@@ -86,6 +89,9 @@ class ManageExceptionsServiceTest {
     HearingStatusAuditService hearingStatusAuditService;
 
     @Mock
+    ManageExceptionItemService manageExceptionItemService;
+
+    @Mock
     ObjectMapper objectMapper;
 
     @Mock
@@ -114,7 +120,35 @@ class ManageExceptionsServiceTest {
         MockitoAnnotations.openMocks(this);
         manageExceptionsService = new ManageExceptionsServiceImpl(
                 hearingStatusAuditService, hearingRepository,
-                objectMapper, securityUtils, applicationParams);
+                objectMapper, securityUtils, applicationParams, manageExceptionItemService);
+        lenient().doAnswer(invocation -> ((java.util.function.Supplier<?>) invocation.getArgument(0)).get())
+            .when(manageExceptionItemService).executeInTransaction(any());
+        lenient().doAnswer(invocation -> ((java.util.function.Supplier<?>) invocation.getArgument(0)).get())
+            .when(manageExceptionItemService).executeInNewTransaction(any());
+        lenient().doAnswer(invocation -> hearingRepository.getHearings(invocation.getArgument(0)))
+            .when(manageExceptionItemService).getHearingsWithManageExceptionDetails(any(), any());
+        lenient().when(hearingRepository.updateManageExceptionState(anyLong(), anyString(), any())).thenReturn(1);
+        lenient().doAnswer(invocation -> {
+            HearingEntity entity = invocation.getArgument(0);
+            String newStatus = invocation.getArgument(1);
+            final String serviceName = invocation.getArgument(2);
+            final JsonNode otherInfo = invocation.getArgument(3);
+            LocalDateTime updatedDateTime = LocalDateTime.now();
+            entity.setStatus(newStatus);
+            entity.setErrorCode(null);
+            entity.setErrorDescription(null);
+            entity.setUpdatedDateTime(updatedDateTime);
+            hearingRepository.updateManageExceptionState(entity.getId(), newStatus, updatedDateTime);
+            hearingStatusAuditService.saveAuditTriageDetailsForSupportTools(HearingStatusAuditContext.builder()
+                .hearingEntity(entity)
+                .hearingEvent(MANAGE_EXCEPTION_AUDIT_EVENT)
+                .source(serviceName)
+                .target(HMC)
+                .useCurrentTimestamp(true)
+                .otherInfo(otherInfo)
+                .build());
+            return null;
+        }).when(manageExceptionItemService).updateAndAudit(any(), anyString(), anyString(), any());
         lenient().doReturn(CLIENT_S2S_TOKEN).when(securityUtils).getServiceNameFromS2SToken(CLIENT_S2S_TOKEN);
         validServiceAndUserRole();
         finalStateRequest = convertJsonToRequest("manage-exceptions/valid-final_state_transition_request.json");
@@ -137,7 +171,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(3))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(3)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(3)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -191,7 +225,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(0)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(0))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(0)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(0)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -211,7 +245,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(0))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(0)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(0)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -226,7 +260,7 @@ class ManageExceptionsServiceTest {
             req.setNotes("testing DB commit failure");
             JsonNode otherInfo = OBJECT_MAPPER.convertValue("test data", JsonNode.class);
             doThrow(new RuntimeException("Db commit fail"))
-                .when(hearingRepository).save(any(HearingEntity.class));
+                .when(manageExceptionItemService).updateAndAudit(any(), anyString(), anyString(), any());
             when(objectMapper.convertValue(anyString(), eq(JsonNode.class)))
                 .thenReturn(otherInfo);
 
@@ -235,7 +269,7 @@ class ManageExceptionsServiceTest {
             m.setAccessible(true);
             ManageExceptionsServiceImpl service =
                 new ManageExceptionsServiceImpl(hearingStatusAuditService, hearingRepository, objectMapper,
-                                                securityUtils, applicationParams);
+                                                securityUtils, applicationParams, manageExceptionItemService);
             SupportRequestResponse resp =
                 (SupportRequestResponse) m.invoke(service, entity, req, TECH_ADMIN_UI_SERVICE);
 
@@ -253,7 +287,31 @@ class ManageExceptionsServiceTest {
                 .otherInfo(otherInfo)
                 .build();
             verify(hearingStatusAuditService).saveAuditTriageDetailsForSupportTools(context);
-            verify(hearingRepository, times(1)).save(any(HearingEntity.class));
+            verify(manageExceptionItemService, times(1))
+                .updateAndAudit(entity, entity.getLastGoodStatus(), TECH_ADMIN_UI_SERVICE, otherInfo);
+        }
+
+        @Test
+        void laterItemWriteFailure_doesNotChangeEarlierItemResult() {
+            List<HearingEntity> entities = createHearingEntitiesForFinalState().subList(0, 2);
+            List<SupportRequest> requests = finalStateRequest.getSupportRequests().subList(0, 2);
+            ManageExceptionRequest request = new ManageExceptionRequest();
+            request.setSupportRequests(requests);
+            List<Long> hearingIds = List.of(entities.get(0).getId(), entities.get(1).getId());
+            when(hearingRepository.getHearings(hearingIds)).thenReturn(entities);
+            doThrow(new RuntimeException("second hearing write failed"))
+                .when(manageExceptionItemService)
+                .updateAndAudit(eq(entities.get(1)), anyString(), anyString(), any());
+
+            ManageExceptionResponse response = manageExceptionsService.manageExceptions(request, CLIENT_S2S_TOKEN);
+
+            assertEquals(SUCCESS_STATUS, response.getSupportRequestResponse().get(0).getStatus());
+            assertEquals(FAILURE_STATUS, response.getSupportRequestResponse().get(1).getStatus());
+            assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL,
+                         response.getSupportRequestResponse().get(1).getMessage());
+            verify(manageExceptionItemService, times(2)).executeInTransaction(any());
+            verify(manageExceptionItemService, times(2)).updateAndAudit(any(), anyString(), anyString(), any());
+            verify(hearingStatusAuditService, times(2)).saveAuditTriageDetailsForSupportTools(any());
         }
     }
 
@@ -293,7 +351,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(3))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(3)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(3)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -318,7 +376,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -343,7 +401,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -369,7 +427,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -394,7 +452,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(1))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(1)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(1)).updateManageExceptionState(anyLong(), anyString(), any());
         }
     }
 
@@ -434,7 +492,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(3))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(3)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(3)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -459,7 +517,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -485,7 +543,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -508,7 +566,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(3))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(3)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(3)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -533,7 +591,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(1))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(1)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(1)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -559,7 +617,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(1))
                 .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(1)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(1)).updateManageExceptionState(anyLong(), anyString(), any());
         }
 
         @Test
@@ -583,7 +641,7 @@ class ManageExceptionsServiceTest {
             verify(hearingRepository, times(1)).getHearings(hearingIds);
             verify(hearingStatusAuditService, times(2))
                     .saveAuditTriageDetailsForSupportTools(any());
-            verify(hearingRepository, times(2)).save(any(HearingEntity.class));
+            verify(hearingRepository, times(2)).updateManageExceptionState(anyLong(), anyString(), any());
         }
     }
 
