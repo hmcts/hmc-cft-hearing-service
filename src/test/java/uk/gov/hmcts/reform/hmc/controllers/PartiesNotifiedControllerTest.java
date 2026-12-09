@@ -99,7 +99,7 @@ class PartiesNotifiedControllerTest extends PartiesNotifiedCommonGeneration {
             PartiesNotified partiesNotified = new PartiesNotified();
             partiesNotified.setServiceData(jsonNode);
 
-            doNothing().when(partiesNotifiedService).getPartiesNotified(
+            doNothing().when(partiesNotifiedService).putPartiesNotified(
                 anyLong(),
                 anyInt(),
                 any(),
@@ -112,7 +112,7 @@ class PartiesNotifiedControllerTest extends PartiesNotifiedCommonGeneration {
             controller.putPartiesNotified(partiesNotified,CLIENT_S2S_TOKEN, 1L, 10,
                                           LocalDateTime.now());
             verify(partiesNotifiedService, times(1))
-                .getPartiesNotified(anyLong(), anyInt(), any(), any(PartiesNotified.class), any());
+                .putPartiesNotified(anyLong(), anyInt(), any(), any(PartiesNotified.class), any());
         }
     }
 

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public interface PartiesNotifiedService {
 
-    void getPartiesNotified(Long hearingId, Integer requestVersion, LocalDateTime receivedDateTime,
+    void putPartiesNotified(Long hearingId, Integer requestVersion, LocalDateTime receivedDateTime,
                             PartiesNotified partiesNotified, String clientS2SToken);
 
     PartiesNotifiedResponses getPartiesNotified(Long hearingId);
