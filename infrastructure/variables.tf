@@ -80,6 +80,13 @@ variable "pgsql_storage_mb" {
   type        = number
   default     = 65536
 }
+
+variable "service_criticality" {
+  description = "Service criticality rating from 1-5."
+  type        = number
+  default     = 1
+}
+
 variable "enable_replica" {
   description = "Flag to enable the creation of a PostgreSQL Flexible server replica"
   type        = bool
