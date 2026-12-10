@@ -175,7 +175,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             hearingRepository.save(hearingToSave);
             HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingToSave);
             messageSenderToTopicConfiguration
-                .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                              hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                              getDeploymentIdForHearing(hearingResult.get()));
             if (hmcHearingResponse.getHearingUpdate().getHmcStatus().equals(HearingStatus.EXCEPTION.name())) {
@@ -237,7 +237,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             if (hearingEntity.isPresent()) {
                 HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingEntity.get());
                 messageSenderToTopicConfiguration
-                    .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                    .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                                  hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                                  getDeploymentIdForHearing(hearingResult.get()));
                 HearingStatusAuditContext hearingStatusAuditContext =
@@ -270,7 +270,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             HearingEntity hearingEntity = hearingRepository.save(hearingToSave);
             HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingEntity);
             messageSenderToTopicConfiguration
-                .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                              hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                              getDeploymentIdForHearing(hearingResult.get()));
             if (hearingEntity.getStatus().equals(HearingStatus.EXCEPTION.name())) {
