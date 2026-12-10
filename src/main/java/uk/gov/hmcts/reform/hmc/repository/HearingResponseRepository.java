@@ -10,15 +10,15 @@ import uk.gov.hmcts.reform.hmc.data.HearingResponseEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Transactional(propagation = Propagation.REQUIRES_NEW)
+@Transactional(propagation = Propagation.REQUIRED)
 @Repository
 public interface HearingResponseRepository extends JpaRepository<HearingResponseEntity, Long> {
 
     @Query("from HearingResponseEntity hre where hre.hearing.id = :hearingId"
             + " and hre.requestVersion = :requestVersion"
             + " and hre.requestTimeStamp = :receivedDateTime")
-    HearingResponseEntity getHearingResponse(Long hearingId, Integer requestVersion,
-                                             LocalDateTime receivedDateTime);
+    List<HearingResponseEntity> getHearingResponse(Long hearingId, Integer requestVersion,
+                                                   LocalDateTime receivedDateTime);
 
     @Query("FROM HearingResponseEntity hre WHERE hre.hearing.id = :hearingId "
         + "AND hre.partiesNotifiedDateTime is NOT NULL")
