@@ -5,6 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.jdbc.Sql;
 import uk.gov.hmcts.reform.hmc.BaseTest;
@@ -16,6 +17,7 @@ import uk.gov.hmcts.reform.hmc.model.ManageExceptionRequest;
 import uk.gov.hmcts.reform.hmc.model.ManageExceptionResponse;
 import uk.gov.hmcts.reform.hmc.model.SupportRequest;
 import uk.gov.hmcts.reform.hmc.repository.HearingRepository;
+import uk.gov.hmcts.reform.hmc.repository.HearingStatusAuditRepository;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,6 +29,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL;
+import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_SUCCESS_MESSAGE;
 import static uk.gov.hmcts.reform.hmc.domain.model.enums.HearingStatus.ADJOURNED;
 import static uk.gov.hmcts.reform.hmc.domain.model.enums.HearingStatus.AWAITING_LISTING;
@@ -56,6 +60,12 @@ public class ManageExceptionsServiceIT extends BaseTest {
 
     @Autowired
     private HearingRepository hearingRepository;
+
+    @Autowired
+    private HearingStatusAuditRepository hearingStatusAuditRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private static final String DELETE_HEARING_DATA_SCRIPT = "classpath:sql/delete-hearing-tables.sql";
     private static final String INSERT_HEARINGS = "classpath:sql/get-hearings-ManageSupportRequest.sql";
@@ -88,6 +98,48 @@ public class ManageExceptionsServiceIT extends BaseTest {
     @Nested
     @DisplayName("manageExceptions-rollback-Final-State-Transition")
     class ManageExceptionsRollBackAndFinalStateTransition {
+
+        @Test
+        @Sql(scripts = {DELETE_HEARING_DATA_SCRIPT, INSERT_HEARINGS})
+        void testManageExceptions_SecondDatabaseUpdateFailsWithoutRollingBackFirst() {
+            try {
+                jdbcTemplate.execute("""
+                    CREATE OR REPLACE FUNCTION fail_second_manage_exception_update()
+                    RETURNS TRIGGER AS $$
+                    BEGIN
+                        IF NEW.hearing_id = 2000000001 THEN
+                            RAISE EXCEPTION 'forced manage exception update failure';
+                        END IF;
+                        RETURN NEW;
+                    END;
+                    $$ LANGUAGE plpgsql
+                    """);
+                jdbcTemplate.execute("""
+                    CREATE TRIGGER fail_second_manage_exception_update_trigger
+                    BEFORE UPDATE ON hearing
+                    FOR EACH ROW EXECUTE FUNCTION fail_second_manage_exception_update()
+                    """);
+
+                ManageExceptionRequest twoItemRequest = new ManageExceptionRequest();
+                twoItemRequest.setSupportRequests(finalStateRequest.getSupportRequests().subList(0, 2));
+
+                ManageExceptionResponse response =
+                    manageExceptionsService.manageExceptions(twoItemRequest, CLIENT_S2S_TOKEN);
+
+                assertEquals(2, response.getSupportRequestResponse().size());
+                assertSupportRequestResponse(response, 0, hearingID1, SUCCESS_STATUS,
+                    createExpectedMessage(hearingID1, EXCEPTION.name(), CANCELLED.toString()));
+                assertSupportRequestResponse(response, 1, hearingID2, FAILURE_STATUS,
+                    MANAGE_EXCEPTION_COMMIT_FAIL);
+                assertEquals(CANCELLED.toString(), hearingRepository.findById(2000000000L).orElseThrow().getStatus());
+                assertEquals(EXCEPTION.name(), hearingRepository.findById(2000000001L).orElseThrow().getStatus());
+                assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL_EVENT,
+                    hearingStatusAuditRepository.findByHearingId(hearingID2).get(0).getHearingEvent());
+            } finally {
+                jdbcTemplate.execute("DROP TRIGGER IF EXISTS fail_second_manage_exception_update_trigger ON hearing");
+                jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_second_manage_exception_update()");
+            }
+        }
 
         @Test
         void testManageExceptions_InvalidService_ThrowsException() {
