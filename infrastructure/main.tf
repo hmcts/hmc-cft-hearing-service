@@ -56,6 +56,7 @@ module "postgresql_v15" {
   name                       = local.db_name
   pgsql_sku                  = var.pgsql_sku
   pgsql_storage_mb           = var.pgsql_storage_mb
+  service_criticality        = var.service_criticality
   action_group_name          = join("-", [local.db_name, var.action_group_name])
   email_address_key          = var.email_address_key
   email_address_key_vault_id = data.azurerm_key_vault.hmc_shared_key_vault.id
