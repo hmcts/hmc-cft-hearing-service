@@ -48,8 +48,7 @@ class HearingResponsePactUtilTest {
     @Test
     void getGetHearingsJsonBody() {
         PactDslJsonBody pactDslJsonBody =
-                HearingResponsePactUtil.generateGetHearingsJsonBody("testing 123",
-                        "9372710950276233","LISTED");
+                HearingResponsePactUtil.generateGetHearingsJsonBody("9372710950276233", "LISTED");
         logger.info("pactDslJsonBody: {}", pactDslJsonBody);
         assertTrue(pactDslJsonBody.toString().contains("\"hearingDaySchedule\":"));
         assertTrue(pactDslJsonBody.toString().contains("\"attendees\":"));

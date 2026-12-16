@@ -5,10 +5,10 @@ import au.com.dius.pact.consumer.dsl.PactDslJsonBody;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import io.restassured.RestAssured;
-import org.apache.http.entity.ContentType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.HttpHeaders;
@@ -20,17 +20,17 @@ import uk.gov.hmcts.reform.hmc.utility.HearingResponsePactUtil;
 
 import java.util.Map;
 
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
 @ExtendWith(PactConsumerTestExt.class)
+@PactTestFor(pactVersion = PactSpecVersion.V3)
 public class HearingManagementDeleteHearingConsumerTest extends BasePactTesting {
 
-    private static final String PATH_HEARING = "/hearing";
-
-    private static final String FIELD_HEARING_ID = "hearingId";
-    private static final String FIELD_MESSAGE = "message";
+    private static final long TEST_HEARING_ID = 2000000001L;
+    private static final String PATH_HEARING = "/hearing/" + TEST_HEARING_ID;
     private static final String FIELD_STATUS = "status";
     private static final String FIELD_ERRORS = "errors";
     private static final String BAD_REQUEST = "BAD_REQUEST";
-    private static final String TEST_HEARING_ID = "2000000001";
 
     // Test data 1 - valid DeleteHearingRequest
     DeleteHearingRequest validRequest = generateDeleteHearingRequest();
@@ -57,13 +57,12 @@ public class HearingManagementDeleteHearingConsumerTest extends BasePactTesting 
             .given(PROVIDER_NAME + " successfully deletes hearing")
             .uponReceiving("Request to DELETE hearing with valid hearing id")
             .path(PATH_HEARING)
-            .query(FIELD_HEARING_ID + "=" + TEST_HEARING_ID)
             .method(HttpMethod.DELETE.toString())
-            .body(jsonValidRequest, ContentType.APPLICATION_JSON)
+            .body(jsonValidRequest, APPLICATION_JSON_VALUE)
             .headers(headers)
             .willRespondWith()
             .status(HttpStatus.OK.value())
-            .body(HearingResponsePactUtil.generateDeleteHearingJsonBody(MSG_200_DELETE_HEARING, TEST_HEARING_ID))
+            .body(HearingResponsePactUtil.generateDeleteHearingJsonBody(TEST_HEARING_ID))
             .toPact();
     }
 
@@ -79,16 +78,14 @@ public class HearingManagementDeleteHearingConsumerTest extends BasePactTesting 
             .given(PROVIDER_NAME + " throws validation error while trying to delete hearing")
             .uponReceiving("Request to DELETE hearing for invalid hearing request")
             .path(PATH_HEARING)
-            .query(FIELD_HEARING_ID + "=" + TEST_HEARING_ID)
             .method(HttpMethod.DELETE.toString())
-            .body(jsonInvalidRequest, ContentType.APPLICATION_JSON)
+            .body(jsonInvalidRequest, APPLICATION_JSON_VALUE)
             .headers(headers)
             .willRespondWith()
             .status(HttpStatus.BAD_REQUEST.value())
             .body(new PactDslJsonBody()
-                      .stringType(FIELD_MESSAGE, MSG_400_DELETE_HEARING)
                       .stringValue(FIELD_STATUS, BAD_REQUEST)
-                      .eachLike(FIELD_ERRORS, 1)
+                      .array(FIELD_ERRORS).stringType("Invalid cancellation reason codes")
                       .closeArray()
             )
             .toPact();
@@ -106,7 +103,6 @@ public class HearingManagementDeleteHearingConsumerTest extends BasePactTesting 
             .given()
             .headers(headers)
             .contentType(io.restassured.http.ContentType.JSON)
-            .queryParam(FIELD_HEARING_ID, TEST_HEARING_ID)
             .body(jsonValidRequest)
             .when()
             .delete(mockServer.getUrl() + PATH_HEARING)
@@ -130,7 +126,6 @@ public class HearingManagementDeleteHearingConsumerTest extends BasePactTesting 
             .given()
             .headers(headers)
             .contentType(io.restassured.http.ContentType.JSON)
-            .queryParam(FIELD_HEARING_ID, TEST_HEARING_ID)
             .body(jsonInvalidRequest)
             .when()
             .delete(mockServer.getUrl() + PATH_HEARING)

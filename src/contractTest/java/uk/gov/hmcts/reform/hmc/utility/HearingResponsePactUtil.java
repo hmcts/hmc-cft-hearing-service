@@ -6,14 +6,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import uk.gov.hmcts.reform.hmc.model.Attendee;
 import uk.gov.hmcts.reform.hmc.model.CaseHearing;
-import uk.gov.hmcts.reform.hmc.model.DeleteHearingRequest;
 import uk.gov.hmcts.reform.hmc.model.GetHearingsResponse;
 import uk.gov.hmcts.reform.hmc.model.HearingDaySchedule;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +21,6 @@ public class HearingResponsePactUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(HearingResponsePactUtil.class);
 
-    private static final String PANEL_MEMBER_ID = "panelMemberId";
     private static final String PARTY_ID = "partyID";
     private static final String HEARING_SUB_CHANNEL = "hearingSubChannel";
 
@@ -31,7 +28,7 @@ public class HearingResponsePactUtil {
     private static final String REGEX_60_CHARS = "^[a-zA-Z0-9]{1,60}$";
 
     private static final String FORMATYYYYMMDDHHMMSSSSSSZ = "yyyy-MM-dd'T'HH:mm:SSSSSS";
-    private static final String FORMATYYYYMMDDHHMMSSZ = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+    private static final String LOCAL_DATE_TIME = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?$";
     private static final String STATUS_OPTIONS_STRING = "HEARING_REQUESTED|UPDATE_REQUESTED|"
         + "UPDATE_SUBMITTED|AWAITING_LISTING|LISTED|CANCELLATION_REQUESTED|"
         + "EXCEPTION";
@@ -117,14 +114,12 @@ public class HearingResponsePactUtil {
      * generate Pact JSON body.
      * @return PactDslJsonBody Pact Dsl JSON body
      */
-    public static PactDslJsonBody generateGetHearingsJsonBody(String statusMessage, String caseRef) {
+    public static PactDslJsonBody generateGetHearingsJsonBody(String caseRef) {
         GetHearingsResponse getHearingsResponse = generateGetHearingsResponse(caseRef);
 
         // Build structural parts of the JSON body
         PactDslJsonBody pactDslJsonBody = new PactDslJsonBody();
 
-        // Starting with the status message
-        addStatusMessage(pactDslJsonBody, statusMessage);
         // Main Details
         addMainDetails(pactDslJsonBody, caseRef, getHearingsResponse);
 
@@ -136,19 +131,16 @@ public class HearingResponsePactUtil {
     /**
      * generate Pact JSON body for Get Hearings response.
      *
-     * @param statusMessage status message
      * @param  caseRef  case Ref
      * @param  caseStatus status
      * @return PactDslJsonBody Pact Dsl JSON body
      */
-    public static PactDslJsonBody generateGetHearingsJsonBody(String statusMessage, String caseRef, String caseStatus) {
+    public static PactDslJsonBody generateGetHearingsJsonBody(String caseRef, String caseStatus) {
         GetHearingsResponse getHearingsResponse = generateGetHearingsResponse(caseRef, caseStatus);
 
         // Build structural parts of the JSON body
         PactDslJsonBody pactDslJsonBody = new PactDslJsonBody();
 
-        // Starting with the status message
-        addStatusMessage(pactDslJsonBody, statusMessage);
         // Main Details
         addMainDetails(pactDslJsonBody, caseRef, getHearingsResponse);
 
@@ -157,16 +149,12 @@ public class HearingResponsePactUtil {
         return pactDslJsonBody;
     }
 
-    public static PactDslJsonBody generateDeleteHearingJsonBody(String statusMessage, String hearingRequestId) {
-        DeleteHearingRequest deleteHearingRequest = generateDeleteHearingRequest();
-
-        // Build structural parts of the JSON body
-        PactDslJsonBody pactDslJsonBody = genericCreateHearingJsonBody(statusMessage, hearingRequestId,
-                CANCELLATION_REQUESTED, LocalDateTime.now());
-
-        // return constructed body
-        logger.info("pactDslJsonBody (DeleteHearing): {}", pactDslJsonBody);
-        return pactDslJsonBody;
+    public static PactDslJsonBody generateDeleteHearingJsonBody(long hearingRequestId) {
+        return new PactDslJsonBody()
+            .integerType("hearingRequestID", hearingRequestId)
+            .stringValue("status", CANCELLATION_REQUESTED)
+            .stringMatcher("timeStamp", LOCAL_DATE_TIME, "2024-10-01T10:00:00")
+            .integerType("versionNumber", 1);
     }
 
     /**
@@ -209,13 +197,13 @@ public class HearingResponsePactUtil {
         caseHearings.stream().forEach(caseHearing ->
             pactDslJsonArray
                     .object()
-                    .stringMatcher("hearingID", REGEX_60_CHARS, caseHearing.getHearingId().toString())
-                    .datetime("hearingRequestDateTime", FORMATYYYYMMDDHHMMSSZ,
-                            Instant.from(caseHearing.getHearingRequestDateTime().atZone(ZoneOffset.UTC)))
+                    .integerType("hearingID", caseHearing.getHearingId())
+                    .stringMatcher("hearingRequestDateTime", LOCAL_DATE_TIME,
+                            caseHearing.getHearingRequestDateTime().toString())
                     .stringMatcher("hearingType", REGEX_60_CHARS, caseHearing.getHearingType())
                     .stringMatcher("hmcStatus",STATUS_OPTIONS_STRING, caseHearing.getHmcStatus())
-                    .datetime("lastResponseReceivedDateTime", FORMATYYYYMMDDHHMMSSZ,
-                            Instant.from(caseHearing.getLastResponseReceivedDateTime().atZone(ZoneOffset.UTC)))
+                    .stringMatcher("lastResponseReceivedDateTime", LOCAL_DATE_TIME,
+                            caseHearing.getLastResponseReceivedDateTime().toString())
                     .integerType("requestVersion", caseHearing.getRequestVersion())
                     .stringMatcher("hearingListingStatus",STATUS_OPTIONS_STRING,
                             caseHearing.getHearingListingStatus())
@@ -239,10 +227,10 @@ public class HearingResponsePactUtil {
         generateHearingDaySchedules().stream().forEach(hearingDaySchedule ->
             pactDslJsonArray
                     .object()
-                    .datetime("hearingStartDateTime", FORMATYYYYMMDDHHMMSSZ,
-                            Instant.from(hearingDaySchedule.getHearingStartDateTime().atZone(ZoneOffset.UTC)))
-                    .datetime("hearingEndDateTime", FORMATYYYYMMDDHHMMSSZ,
-                            Instant.from(hearingDaySchedule.getHearingEndDateTime().atZone(ZoneOffset.UTC)))
+                    .stringMatcher("hearingStartDateTime", LOCAL_DATE_TIME,
+                            hearingDaySchedule.getHearingStartDateTime().toString())
+                    .stringMatcher("hearingEndDateTime", LOCAL_DATE_TIME,
+                            hearingDaySchedule.getHearingEndDateTime().toString())
                     .stringType("listAssistSessionID", hearingDaySchedule.getListAssistSessionId())
                     .stringType("hearingVenueId", hearingDaySchedule.getHearingVenueId())
                     .stringType("hearingRoomId", hearingDaySchedule.getHearingRoomId())
@@ -262,7 +250,9 @@ public class HearingResponsePactUtil {
      * @return pactDslJsonArray PactDslJsonArray
      */
     public static PactDslJsonArray addPanelMemberIds() {
-        return addArrayListStrings(PANEL_MEMBER_ID, REGEX_60_CHARS, generatePanelMemberIds());
+        var panelMemberIds = new PactDslJsonArray();
+        generatePanelMemberIds().forEach(panelMemberIds::stringValue);
+        return panelMemberIds;
     }
 
     /**
@@ -316,7 +306,7 @@ public class HearingResponsePactUtil {
      * @param  caseRef case ref
      * @return GetHearingsResponse response
      */
-    private static GetHearingsResponse generateGetHearingsResponse(String caseRef) {
+    public static GetHearingsResponse generateGetHearingsResponse(String caseRef) {
         GetHearingsResponse getHearingsResponse = new GetHearingsResponse();
         getHearingsResponse.setCaseRef(caseRef);
         getHearingsResponse.setCaseHearings(generateCaseHearings());
@@ -331,7 +321,7 @@ public class HearingResponsePactUtil {
      * @param caseStatus case status
      * @return GetHearingsResponse response
      */
-    private static GetHearingsResponse generateGetHearingsResponse(String caseRef, String caseStatus) {
+    public static GetHearingsResponse generateGetHearingsResponse(String caseRef, String caseStatus) {
         GetHearingsResponse getHearingsResponse = new GetHearingsResponse();
         getHearingsResponse.setCaseRef(caseRef);
         getHearingsResponse.setCaseHearings(generateCaseHearings(caseStatus));
@@ -424,7 +414,7 @@ public class HearingResponsePactUtil {
         hearingDaySchedule.setHearingEndDateTime(LocalDateTime.now().plusDays(id).plusHours(2));
         hearingDaySchedule.setAttendees(generateAttendees());
         hearingDaySchedule.setListAssistSessionId("listAssistSessionId" + id);
-        hearingDaySchedule.setPanelMemberIds(List.of(PANEL_MEMBER_ID + id));
+        hearingDaySchedule.setPanelMemberIds(generatePanelMemberIds());
         return hearingDaySchedule;
     }
 
@@ -458,12 +448,6 @@ public class HearingResponsePactUtil {
         mbrIds.add("memberId7");
         mbrIds.add("memberId8");
         return mbrIds;
-    }
-
-    private static DeleteHearingRequest generateDeleteHearingRequest() {
-        DeleteHearingRequest deleteHearingRequest = new DeleteHearingRequest();
-        deleteHearingRequest.setCancellationReasonCodes(List.of("REASONCODE25"));
-        return  deleteHearingRequest;
     }
 
 }
