@@ -59,6 +59,7 @@ public final class Constants {
     public static final String POST_HEARING_ACTUALS_COMPLETION = "post-hearing-actuals-completion";
     public static final String PUT_HEARING_ACTUALS_COMPLETION = "put-hearing-actuals-completion";
     public static final String PUT_PARTIES_NOTIFIED = "put-parties-notified";
+    public static final String PUT_PARTIES_NOTIFIED_MULTIPLE_RESPONSES = "put-parties-notified-multiple-responses";
     public static final String REQUEST_VERSION_UPDATE = "request-version-update";
     public static final String LA_RESPONSE = "list-assist-response";
     public static final String LA_ACK = "list-assist-ack";

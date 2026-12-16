@@ -6,6 +6,7 @@ insert into hearing ( hearing_id, status, is_linked_flag) values ('2000000012', 
 insert into hearing ( hearing_id, status, is_linked_flag) values ('2000000013', 'HEARING_REQUESTED','false');
 insert into hearing ( hearing_id, status, is_linked_flag) values ('2000000014', 'UPDATE_REQUESTED','false');
 insert into hearing ( hearing_id, status, is_linked_flag) values ('2000000015', 'UPDATE_SUBMITTED','false');
+insert into hearing ( hearing_id, status, is_linked_flag) values ('2000000016', 'HEARING_UPDATED','false');
 
 insert into case_hearing_request (
 auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
@@ -29,11 +30,14 @@ insert into case_hearing_request (
 case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
 values (106, 't'	, false, 'hearingType1',	60,	'Priority type1',	4,'f','f','AB123',null,'TEST'	,9372710950276239,	'2021-08-10 11:20:00','EXT/REF123',	'https://www.google.com',	'Internal case name','Public case name',	't'	,'CMLC123',	't',	'2021-10-10 00:00:00',	10,	2000000013	,'t'	,	'Some listing comments1',	'Some judge1',	'2021-11-01 00:00:00',	'2021-11-12 00:00:00');
 insert into case_hearing_request (
-  case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
+case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
 values (107, 't'	, false, 'hearingType1',	60,	'Priority type1',	4,'f','f','AB123',null,'TEST'	,1662105318084922,	'2021-08-10 11:20:00','EXT/REF123',	'https://www.google.com',	'Internal case name','Public case name',	't'	,'CMLC123',	't',	'2021-10-10 00:00:00',	10,	2000000014	,'t'	,	'Some listing comments1',	'Some judge1',	'2021-11-01 00:00:00',	'2021-11-12 00:00:00');
 insert into case_hearing_request (
-  case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
+case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
 values (108, 't'	, false, 'hearingType1',	60,	'Priority type1',	4,'f','f','AB123',null,'TEST'	,1111222233334444,	'2021-08-10 11:20:00','EXT/REF123',	'https://www.google.com',	'Internal case name','Public case name',	't'	,'CMLC123',	't',	'2021-10-10 00:00:00',	10,	2000000015	,'t'	,	'Some listing comments1',	'Some judge1',	'2021-11-01 00:00:00',	'2021-11-12 00:00:00');
+insert into case_hearing_request (
+case_hearing_id, auto_list_flag, is_a_panel_flag, hearing_type, required_duration_in_minutes, hearing_priority_type, number_of_physical_attendees, hearing_in_welsh_flag, private_hearing_required_flag, lead_judge_contract_type, first_date_time_of_hearing_must_be, hmcts_service_code, case_reference, hearing_request_received_date_time, external_case_reference, case_url_context_path, hmcts_internal_case_name, public_case_name, additional_security_required_flag, owning_location_id, case_restricted_flag, case_sla_start_date, hearing_request_version, hearing_id, interpreter_booking_required_flag, listing_comments, requester, hearing_window_start_date_range, hearing_window_end_date_range)
+values (109, 't', true, 'hearingType1', 60, 'Priority type1', 4, 't', 't', 'AB123', null, 'TEST', 1234123412341234, '2020-08-10 11:20:00', 'EXT/REF123', 'https://www.google.com', 'Internal case name', 'Public case name', 't', 'CMLC333', 't', '2021-10-10 00:00:00', 20, 2000000016, 'f', 'Some listing comments4', 'Some judge4', '2021-11-01 00:00:00', '2021-11-12 00:00:00');
 
 insert into cancellation_reasons (id, case_hearing_id, cancellation_reason_Type)
 values (1, 105, 'reasonOne');
@@ -54,6 +58,10 @@ insert into hearing_response(hearing_response_id, hearing_id, received_date_time
 values (6, '2000000013', '2020-08-10 14:20:00', 'DRAFT', 'CASE_CREATED', 1);
 insert into hearing_response(hearing_response_id, hearing_id, received_date_time, listing_status, listing_case_status, request_version)
 values (7, '2000000013', '2020-08-10 14:20:00', 'DRAFT', 'CASE_CREATED', 1);
+insert into hearing_response(hearing_response_id, hearing_id, received_date_time, listing_status, listing_case_status, request_version)
+values (8, '2000000016', '2021-08-10 15:20:00', 'PROVISIONAL', 'AWAITING_LISTING', 1);
+insert into hearing_response(hearing_response_id, hearing_id, received_date_time, listing_status, listing_case_status, request_version, parties_notified_datetime)
+values (9, '2000000016', '2021-08-10 15:20:00', 'PROVISIONAL', 'AWAITING_LISTING', 1, '2021-08-10 15:30:00');
 
 insert into hearing_day_details(hearing_day_id, hearing_response_id, start_date_time, end_date_time, venue_id, room_id)
 values (1, 1, '2021-01-10 11:20:00', '2021-08-10 11:20:00', 'venue1-1', 'room1-1');
@@ -69,7 +77,10 @@ insert into hearing_day_details(hearing_day_id, hearing_response_id, start_date_
 values (6, 5, '2021-01-10 11:20:00', '2021-08-10 11:20:00', 'venue1-1', 'room1-1');
 insert into hearing_day_details(hearing_day_id, hearing_response_id, start_date_time, end_date_time, venue_id, room_id)
 values (7, 5, '2020-01-10 11:20:00', '2020-08-10 11:20:00', 'venue1-2', 'room1-2');
-
+insert into hearing_day_details(hearing_day_id, hearing_response_id, start_date_time, end_date_time, venue_id, room_id)
+values (8, 8, '2020-01-10 11:20:00', '2020-08-10 15:20:00', 'venue4-1', 'room4-1');
+insert into hearing_day_details(hearing_day_id, hearing_response_id, start_date_time, end_date_time, venue_id, room_id)
+values (9, 9, '2020-01-10 11:20:00', '2020-08-10 15:20:00', 'venue4-1', 'room4-1');
 
 insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (1, 1, 'panel1-1','true');
 insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (2, 1, 'panel1-2','false');
@@ -79,13 +90,16 @@ insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) va
 insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (6, 5, 'panel3-1','false');
 insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (7, 6, 'panel3-1','false');
 insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (8, 6, 'panel3-1','false');
+insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (9, 8, 'panel4-1','false');
+insert into hearing_day_panel(id, hearing_day_id, panel_user_id,is_presiding) values (10, 9, 'panel4-1','false');
 
 insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (1, 1, 'party1-1','subChannel1-1');
 insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (2, 1, 'party1-2','subChannel1-2');
 insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (3, 3, 'party2-1','subChannel2-1');
 insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (4, 4, 'party3-1','subChannel3-1');
+insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (5, 5, 'party3-1','subChannel3-1');
+insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (6, 8, 'party4-1','subChannel4-1');
+insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (7, 9, 'party4-1','subChannel4-1');
 
 insert into hearing_channels(hearing_channels_id,hearing_channel_type,case_hearing_id) values (1, 'Paper', 102);
 insert into hearing_channels(hearing_channels_id,hearing_channel_type,case_hearing_id) values (2, 'Email', 102);
-
-insert into hearing_attendee_details(id, hearing_day_id, party_id, party_sub_channel_type) values (5, 5, 'party3-1','subChannel3-1');

@@ -46,7 +46,9 @@ public class PartiesNotifiedController {
     @PutMapping(path = "/partiesNotified/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = "200", description = "Success")
-    @ApiResponse(responseCode = "400", description = "Bad Request")
+    @ApiResponse(responseCode = "400", description = "One or more of the following reasons:"
+        + "\n1) " + ValidationError.INVALID_HEARING_ID_DETAILS
+        + "\n2) " + ValidationError.PARTIES_NOTIFIED_ALREADY_SET)
     @ApiResponse(responseCode = "404", description = "One or more of the following reasons:"
         + "\n1) " + ValidationError.PARTIES_NOTIFIED_ID_NOT_FOUND
         + "\n2) " + ValidationError.PARTIES_NOTIFIED_NO_SUCH_RESPONSE)
@@ -58,16 +60,14 @@ public class PartiesNotifiedController {
         @RequestParam("version") int requestVersion,
         @RequestParam("received") @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime receivedDateTime) {
         verifyAccess(hearingId);
-        partiesNotifiedService.getPartiesNotified(hearingId, requestVersion, receivedDateTime, partiesNotified,
-                getServiceName(clientS2SToken));
+        partiesNotifiedService.putPartiesNotified(hearingId, requestVersion, receivedDateTime, partiesNotified,
+                                                  getServiceName(clientS2SToken));
     }
 
     @GetMapping(path = "/partiesNotified/{id}", produces = APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = "200", description = "Hearing id is valid")
-    @ApiResponse(responseCode = "400", description = "One or more of the following reasons:"
-        + "\n1) " + ValidationError.INVALID_HEARING_ID_DETAILS
-        + "\n2) " + ValidationError.PARTIES_NOTIFIED_ALREADY_SET)
+    @ApiResponse(responseCode = "400", description = ValidationError.INVALID_HEARING_ID_DETAILS)
     @ApiResponse(responseCode = "404", description = ValidationError.PARTIES_NOTIFIED_ID_NOT_FOUND)
 
     public PartiesNotifiedResponses getPartiesNotified(@PathVariable("id") Long hearingId) {

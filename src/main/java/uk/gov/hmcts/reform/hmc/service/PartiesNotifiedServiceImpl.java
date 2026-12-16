@@ -1,10 +1,12 @@
 package uk.gov.hmcts.reform.hmc.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.IncorrectResultSizeDataAccessException;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import uk.gov.hmcts.reform.hmc.data.HearingEntity;
 import uk.gov.hmcts.reform.hmc.data.HearingResponseEntity;
 import uk.gov.hmcts.reform.hmc.domain.model.HearingStatusAuditContext;
@@ -24,13 +26,12 @@ import java.util.List;
 
 import static uk.gov.hmcts.reform.hmc.constants.Constants.HMC;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.PUT_PARTIES_NOTIFIED;
-import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.NON_UNIQUE_HEARING_RESPONSE;
+import static uk.gov.hmcts.reform.hmc.constants.Constants.PUT_PARTIES_NOTIFIED_MULTIPLE_RESPONSES;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTIES_NOTIFIED_ALREADY_SET;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTIES_NOTIFIED_ID_NOT_FOUND;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTIES_NOTIFIED_NO_SUCH_RESPONSE;
 
 @Service
-@Component
 @Slf4j
 public class PartiesNotifiedServiceImpl implements PartiesNotifiedService {
 
@@ -48,39 +49,47 @@ public class PartiesNotifiedServiceImpl implements PartiesNotifiedService {
     }
 
     @Override
-    public void getPartiesNotified(Long hearingId, Integer requestVersion,
+    @Transactional
+    public void putPartiesNotified(Long hearingId, Integer requestVersion,
                                    LocalDateTime receivedDateTime, PartiesNotified partiesNotified,
                                    String clientS2SToken) {
         hearingIdValidator.validateHearingId(hearingId, PARTIES_NOTIFIED_ID_NOT_FOUND);
-        try {
-            HearingResponseEntity hearingResponseEntity =
-                hearingResponseRepository.getHearingResponse(hearingId, requestVersion, receivedDateTime);
-            if (null == hearingResponseEntity) {
-                throw new PartiesNotifiedNotFoundException(PARTIES_NOTIFIED_NO_SUCH_RESPONSE);
-            } else if (hearingResponseEntity.getPartiesNotifiedDateTime() != null) {
-                throw new PartiesNotifiedBadRequestException(PARTIES_NOTIFIED_ALREADY_SET);
-            } else {
-                hearingResponseEntity.setPartiesNotifiedDateTime(LocalDateTime.now());
-                hearingResponseEntity.setServiceData(partiesNotified.getServiceData());
-                hearingResponseRepository.save(hearingResponseEntity);
-                HearingEntity hearingEntity = hearingResponseEntity.getHearing();
-                HearingStatusAuditContext hearingStatusAuditContext =
-                    HearingStatusAuditContext.builder()
-                        .hearingEntity(hearingEntity)
-                        .hearingEvent(PUT_PARTIES_NOTIFIED)
-                        .source(clientS2SToken)
-                        .target(HMC)
-                        .useCurrentTimestamp(false)
-                        .build();
-                hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(hearingStatusAuditContext);
+
+        List<HearingResponseEntity> hearingResponseEntityList =
+            hearingResponseRepository.getHearingResponse(hearingId, requestVersion, receivedDateTime);
+
+        if (hearingResponseEntityList.isEmpty()) {
+            throw new PartiesNotifiedNotFoundException(PARTIES_NOTIFIED_NO_SUCH_RESPONSE);
+        } else if (hearingResponseEntityList.stream()
+            .anyMatch(hearingResponse -> hearingResponse.getPartiesNotifiedDateTime() != null)) {
+            throw new PartiesNotifiedBadRequestException(PARTIES_NOTIFIED_ALREADY_SET);
+        } else {
+            LocalDateTime currentDateTime = LocalDateTime.now();
+            hearingResponseEntityList.forEach(hearingResponse -> {
+                hearingResponse.setPartiesNotifiedDateTime(currentDateTime);
+                hearingResponse.setServiceData(partiesNotified.getServiceData());
+            });
+            hearingResponseRepository.saveAll(hearingResponseEntityList);
+
+            HearingEntity hearingEntity = hearingResponseEntityList.getFirst().getHearing();
+
+            if (hearingResponseEntityList.size() > 1) {
+                logAndAuditUpdateOfMultipleResponses(hearingEntity,
+                                                     hearingId,
+                                                     requestVersion,
+                                                     receivedDateTime,
+                                                     clientS2SToken);
             }
-        } catch (jakarta.persistence.NonUniqueResultException
-                 | org.hibernate.NonUniqueResultException
-                 | IncorrectResultSizeDataAccessException e) {
-            log.error(
-                "Hearing id {} has multiple responses with requestVersion {}, receivedDateTime {}",
-                hearingId, requestVersion, receivedDateTime);
-            throw new PartiesNotifiedBadRequestException(NON_UNIQUE_HEARING_RESPONSE);
+
+            HearingStatusAuditContext hearingStatusAuditContext =
+                HearingStatusAuditContext.builder()
+                    .hearingEntity(hearingEntity)
+                    .hearingEvent(PUT_PARTIES_NOTIFIED)
+                    .source(clientS2SToken)
+                    .target(HMC)
+                    .useCurrentTimestamp(false)
+                    .build();
+            hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(hearingStatusAuditContext);
         }
     }
 
@@ -97,7 +106,7 @@ public class PartiesNotifiedServiceImpl implements PartiesNotifiedService {
         if (entities.isEmpty()) {
             log.debug("No partiesNotified found for hearingId {}", hearingId);
         } else {
-            HearingResponseEntity entity = entities.get(0);
+            HearingResponseEntity entity = entities.getFirst();
             log.debug("hearingId {}, partiesNotified {}", hearingId,
                      entity.getHearingResponseId()
             );
@@ -125,4 +134,44 @@ public class PartiesNotifiedServiceImpl implements PartiesNotifiedService {
                                      PartiesNotifiedResponse::getResponseReceivedDateTime).reversed()));
     }
 
+    private void logAndAuditUpdateOfMultipleResponses(HearingEntity hearing,
+                                                      Long hearingId,
+                                                      Integer requestVersion,
+                                                      LocalDateTime receivedDateTime,
+                                                      String clientS2SToken) {
+
+        log.info("partiesNotifiedDateTime updated on multiple responses for "
+                     + "hearing {}, requestVersion {}, receivedDateTime {}",
+                 hearingId,
+                 requestVersion,
+                 receivedDateTime);
+
+        String otherInfo = """
+            {
+                "requestVersion": %s,
+                "receivedDateTime": "%s"
+            }""".formatted(requestVersion, receivedDateTime);
+        JsonNode otherInfoJson = convertToJsonNode(otherInfo);
+
+        HearingStatusAuditContext hearingStatusAuditContext =
+            HearingStatusAuditContext.builder()
+                .hearingEntity(hearing)
+                .hearingEvent(PUT_PARTIES_NOTIFIED_MULTIPLE_RESPONSES)
+                .source(clientS2SToken)
+                .target(HMC)
+                .useCurrentTimestamp(false)
+                .otherInfo(otherInfoJson)
+                .build();
+
+        hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(hearingStatusAuditContext);
+    }
+
+    private JsonNode convertToJsonNode(String text) {
+        try {
+            return new ObjectMapper().readTree(text);
+        } catch (JsonProcessingException e) {
+            log.error("Unable to convert text '{}' to JsonNode", text);
+            return null;
+        }
+    }
 }
