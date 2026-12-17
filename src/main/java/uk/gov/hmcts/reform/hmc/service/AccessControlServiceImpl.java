@@ -143,7 +143,7 @@ public class AccessControlServiceImpl implements AccessControlService {
         if (!requiredRoles.isEmpty()) {
             requiredRoleAssignments = filteredRoleAssignments.stream()
                 .filter(roleAssignment -> requiredRoles.contains(roleAssignment.getRoleName()))
-                .collect(Collectors.toList());
+                .toList();
 
             if (requiredRoleAssignments.isEmpty()) {
                 throw new InvalidRoleAssignmentException(ROLE_ASSIGNMENT_MISSING_REQUIRED);
@@ -174,7 +174,7 @@ public class AccessControlServiceImpl implements AccessControlService {
             .filter(RoleAssignment::isNotExpiredRoleAssignment)
             .filter(roleAssignment -> roleAssignment.getRoleType().equalsIgnoreCase("ORGANISATION")
                 && HMC_ROLE_NAMES.contains(roleAssignment.getRoleName()))
-            .collect(Collectors.toList());
+            .toList();
     }
 
     private List<RoleAssignment> checkRoleAssignmentMatchesCaseDetails(DataStoreCaseDetails caseDetails,
@@ -182,7 +182,7 @@ public class AccessControlServiceImpl implements AccessControlService {
         return roleAssignments.stream()
             .filter(roleAssignment -> checkJurisdiction(roleAssignment.getAttributes(), caseDetails.getJurisdiction())
                 && checkCaseType(roleAssignment.getAttributes(), caseDetails.getCaseTypeId()))
-            .collect(Collectors.toList());
+            .toList();
 
     }
 

@@ -40,7 +40,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -1041,7 +1040,7 @@ class HmiHearingResponseMapperTest {
                     List.of(hearingAttendee),
                     List.of(hearingJoh)
                 ))
-                .collect(Collectors.toList());
+                .toList();
 
         hearing.setHearingSessions(hearingSessions);
 

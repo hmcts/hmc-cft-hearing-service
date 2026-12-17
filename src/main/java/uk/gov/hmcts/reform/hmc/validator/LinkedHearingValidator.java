@@ -32,7 +32,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static java.lang.String.format;
 import static java.util.stream.Collectors.groupingBy;
@@ -318,7 +317,7 @@ public class LinkedHearingValidator {
     public void validateUnlinkingHearingsStatus(List<HearingEntity> hearings) {
         List<HearingEntity> unlinkInvalidStatusHearings = hearings.stream()
                 .filter(h -> !DeleteHearingStatus.isValid(h.getStatus()))
-                .collect(Collectors.toList());
+                .toList();
 
         if (!unlinkInvalidStatusHearings.isEmpty()) {
             throw new BadRequestException(

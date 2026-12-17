@@ -57,8 +57,6 @@ class SecurityUtilsTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
 
-        final GrantedAuthority[] authorities = new GrantedAuthority[] { newAuthority("role1"), newAuthority("role2")};
-
         when(serviceTokenGenerator.generate()).thenReturn(SERVICE_JWT);
 
         Jwt jwt =   Jwt.withTokenValue(USER_JWT)

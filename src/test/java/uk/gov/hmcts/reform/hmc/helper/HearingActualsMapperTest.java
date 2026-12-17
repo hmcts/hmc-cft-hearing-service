@@ -49,8 +49,7 @@ class HearingActualsMapperTest {
             false,
             null
         );
-        HearingActual hearingActual = getHearingActual(null, actualOrganisationName,
-                                                       "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                                                        List.of(hearingDayParty)
         );
 
@@ -87,8 +86,7 @@ class HearingActualsMapperTest {
                 true,
                 null
         );
-        HearingActual hearingActual = getHearingActual(null, actualOrganisationName,
-                "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                 List.of(hearingDayParty)
         );
 
@@ -124,8 +122,7 @@ class HearingActualsMapperTest {
                 null,
                 null
         );
-        HearingActual hearingActual = getHearingActual(null, actualOrganisationName,
-                "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                 List.of(hearingDayParty)
         );
 
@@ -162,8 +159,7 @@ class HearingActualsMapperTest {
             false,
             null
         );
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                                                        List.of(hearingDayParty)
         );
 
@@ -203,9 +199,7 @@ class HearingActualsMapperTest {
                 false,
                 null
         );
-        HearingActual hearingActual = getHearingActual(null,
-                actualOrganisationName,
-                "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                 List.of(hearingDayParty)
         );
 
@@ -242,9 +236,7 @@ class HearingActualsMapperTest {
                 false,
                 null
         );
-        HearingActual hearingActual = getHearingActual(individualDetails,
-                null,
-                "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                 List.of(hearingDayParty)
         );
 
@@ -281,8 +273,7 @@ class HearingActualsMapperTest {
             null
         );
 
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "2", null,
+        HearingActual hearingActual = getHearingActual("2", null,
                                                        List.of(hearingDayParty)
         );
 
@@ -317,8 +308,7 @@ class HearingActualsMapperTest {
             null
         );
 
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "2", null,
+        HearingActual hearingActual = getHearingActual("2", null,
                                                        List.of(hearingDayParty1, hearingDayParty2)
         );
 
@@ -337,8 +327,7 @@ class HearingActualsMapperTest {
         individualDetails.setFirstName("fname");
         individualDetails.setLastName("lname");
 
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "2", null, null
+        HearingActual hearingActual = getHearingActual("2", null, null
         );
 
         HearingActualsMapper actualsMapper = new HearingActualsMapper();
@@ -364,8 +353,7 @@ class HearingActualsMapperTest {
             false,
             null
         );
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "10", List.of(hearingDayPauseDayTime1),
+        HearingActual hearingActual = getHearingActual("10", List.of(hearingDayPauseDayTime1),
                                                        List.of(hearingDayParty)
         );
 
@@ -401,8 +389,7 @@ class HearingActualsMapperTest {
         hearingOutcome.setHearingResultDate(LocalDate.of(2022, 02, 01));
         hearingOutcome.setHearingResultReasonType("hearing Reason");
 
-        HearingActual hearingActual = getHearingActual(null, actualOrganisationName,
-                "2", List.of(hearingDayPauseDayTime),
+        HearingActual hearingActual = getHearingActual("2", List.of(hearingDayPauseDayTime),
                 List.of(hearingDayParty)
         );
         hearingActual.setHearingOutcome(hearingOutcome);;
@@ -456,8 +443,7 @@ class HearingActualsMapperTest {
             null
         );
 
-        HearingActual hearingActual = getHearingActual(individualDetails, null,
-                                                       "1", null,
+        HearingActual hearingActual = getHearingActual("1", null,
                                                        List.of(hearingDayParty1, hearingDayParty2, hearingDayParty3)
         );
 
@@ -604,8 +590,7 @@ class HearingActualsMapperTest {
         );
     }
 
-    private HearingActual getHearingActual(ActualHearingDayPartyDetail individualDetails,
-                                           String actualOrganisationName, String partyId,
+    private HearingActual getHearingActual(String partyId,
                                            List<ActualHearingDayPauseDayTime> hearingDayPauseDayTimes,
                                            List<ActualHearingDayParties> hearingDayParties) {
         ActualHearingDay actualHearingDay1 = generateHearingDay1(

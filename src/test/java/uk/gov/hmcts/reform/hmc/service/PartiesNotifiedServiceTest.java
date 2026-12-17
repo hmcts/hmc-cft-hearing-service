@@ -237,10 +237,12 @@ class PartiesNotifiedServiceTest extends PartiesNotifiedCommonGeneration {
             PartiesNotifiedResponses partiesNotifiedResponses =
                 partiesNotifiedService.getPartiesNotified(hearingId);
             assertFalse(partiesNotifiedResponses.getResponses().isEmpty());
-            assertThat(3).isEqualTo(partiesNotifiedResponses.getResponses().size());
-            assertThat(2).isEqualTo(partiesNotifiedResponses.getResponses().get(0).getRequestVersion());
-            assertThat(1).isEqualTo(partiesNotifiedResponses.getResponses().get(1).getRequestVersion());
-            assertThat(1).isEqualTo(partiesNotifiedResponses.getResponses().get(2).getRequestVersion());
+
+            assertThat(partiesNotifiedResponses.getResponses().size()).isEqualTo(3);
+            assertThat(partiesNotifiedResponses.getResponses().get(0).getRequestVersion()).isEqualTo(2);
+            assertThat(partiesNotifiedResponses.getResponses().get(1).getRequestVersion()).isEqualTo(1);
+            assertThat(partiesNotifiedResponses.getResponses().get(2).getRequestVersion()).isEqualTo(1);
+
             LocalDateTime now = LocalDateTime.now();
             assertThat(now.minusDays(2).toLocalDate()).isEqualTo(partiesNotifiedResponses.getResponses()
                                                   .get(0).getResponseReceivedDateTime().toLocalDate());

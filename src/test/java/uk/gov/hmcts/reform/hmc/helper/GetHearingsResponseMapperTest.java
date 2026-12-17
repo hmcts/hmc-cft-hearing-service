@@ -255,7 +255,6 @@ class GetHearingsResponseMapperTest {
         HearingDayDetailsEntity detailEntity = entities.get(0).getHearing().getHearingResponses().get(0)
             .getHearingDayDetails().get(0);
         detailEntity.setHearingAttendeeDetails(null);
-        GetHearingsResponseMapper getHearingsResponseMapper = new GetHearingsResponseMapper();
         GetHearingsResponse response = new GetHearingsResponseMapper().toHearingsResponse(VALID_CASE_REF, entities);
         assertCommonResponseFields(response, VALID_CASE_REF, "TEST", 1);
         CaseHearing ch = response.getCaseHearings().get(0);

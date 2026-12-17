@@ -1702,8 +1702,6 @@ class LinkHearingGroupServiceTest {
             given(hearingRepository.existsById(HEARING_ID2))
                 .willReturn(true);
             given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
-            HearingManagementInterfaceResponse response = getHearingResponseFromListAssist(
-                200, "Success");
             doNothing().when(futureHearingRepository).deleteLinkedHearingGroup(REQUEST_ID);
             service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN);
 
@@ -1745,8 +1743,6 @@ class LinkHearingGroupServiceTest {
             given(hearingRepository.existsById(HEARING_ID1))
                 .willReturn(true);
             given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
-            HearingManagementInterfaceResponse response = getHearingResponseFromListAssist(
-                200, "Success");
             doNothing().when(futureHearingRepository).deleteLinkedHearingGroup(REQUEST_ID);
             service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN);
 

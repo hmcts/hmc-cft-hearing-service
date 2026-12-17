@@ -4,7 +4,6 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ListingReasonCodeEnumPatternValidator implements ConstraintValidator<ListingReasonCodeEnumPattern,String> {
@@ -14,7 +13,7 @@ public class ListingReasonCodeEnumPatternValidator implements ConstraintValidato
     public void initialize(final ListingReasonCodeEnumPattern annotation) {
         acceptedValues = Stream.of(annotation.enumClass().getEnumConstants())
             .map(Enum::toString)
-            .collect(Collectors.toList());
+            .toList();
     }
 
     @Override

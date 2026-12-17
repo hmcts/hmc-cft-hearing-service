@@ -5,7 +5,6 @@ import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class CapitalizedCaseEnumPatternValidator implements ConstraintValidator<CapitalizedEnumPattern, String> {
@@ -16,7 +15,7 @@ public class CapitalizedCaseEnumPatternValidator implements ConstraintValidator<
         acceptedValues = Stream.of(annotation.enumClass().getEnumConstants())
             .map(enumValue -> enumValue.name().toLowerCase())
             .map(StringUtils::capitalize)
-            .collect(Collectors.toList());
+            .toList();
     }
 
     @Override
