@@ -31,7 +31,7 @@ import static uk.gov.hmcts.reform.hmc.service.AccessControlServiceImpl.HEARING_M
 public class LinkHearingGroupController {
 
     private final LinkedHearingGroupService linkedHearingGroupService;
-    private AccessControlService accessControlService;
+    private final AccessControlService accessControlService;
     private final SecurityUtils securityUtils;
 
     public LinkHearingGroupController(LinkedHearingGroupService linkedHearingGroupService,

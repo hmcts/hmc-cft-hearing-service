@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Service
 public class ActualHearingAuditServiceImpl implements ActualHearingAuditService {
 
-    private ActualHearingAuditRepository actualHearingAuditRepository;
+    private final ActualHearingAuditRepository actualHearingAuditRepository;
     private final ObjectMapper objectMapper;
 
     public ActualHearingAuditServiceImpl(ActualHearingAuditRepository actualHearingAuditRepository,

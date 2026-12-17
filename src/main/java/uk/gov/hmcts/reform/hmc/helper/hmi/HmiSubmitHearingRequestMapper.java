@@ -11,16 +11,12 @@ import uk.gov.hmcts.reform.hmc.model.hmi.Listing;
 @Component
 public class HmiSubmitHearingRequestMapper {
 
-    private final HmiCaseDetailsMapper hmiCaseDetailsMapper;
     private final EntitiesMapper entitiesMapper;
-    private final ListingMapper listingMapper;
 
     @Autowired
-    public HmiSubmitHearingRequestMapper(HmiCaseDetailsMapper hmiCaseDetailsMapper, EntitiesMapper entitiesMapper,
+    public HmiSubmitHearingRequestMapper(EntitiesMapper entitiesMapper,
                                          ListingMapper listingMapper) {
-        this.hmiCaseDetailsMapper = hmiCaseDetailsMapper;
         this.entitiesMapper = entitiesMapper;
-        this.listingMapper = listingMapper;
     }
 
     public HmiSubmitHearingRequest mapRequest(HearingRequest hearingRequest,

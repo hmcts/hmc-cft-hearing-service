@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 @Slf4j
@@ -135,7 +134,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<Object> toResponseEntity(HttpStatus status, String... errors) {
-        List<String> errorList = Arrays.stream(errors).filter(Objects::nonNull).collect(Collectors.toList());
+        List<String> errorList = Arrays.stream(errors).filter(Objects::nonNull).toList();
         var apiError = new ApiError(status, errorList);
         return new ResponseEntity<>(apiError, new HttpHeaders(), apiError.getStatus());
     }

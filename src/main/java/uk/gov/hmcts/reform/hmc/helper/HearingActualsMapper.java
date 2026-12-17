@@ -53,7 +53,7 @@ public class HearingActualsMapper {
                                                                     ActualHearingEntity actualHearing) {
         return actualHearingDay.stream()
             .map((ActualHearingDay day) -> toActualHearingDayEntity(day, actualHearing))
-            .collect(Collectors.toList());
+            .toList();
     }
 
     private ActualHearingDayEntity toActualHearingDayEntity(ActualHearingDay actualHearingDay,
@@ -79,7 +79,7 @@ public class HearingActualsMapper {
         }
         return dayPauseDayTimes.stream()
             .map(dayPauseDayTime -> toActualHearingDayPausesEntity(dayPauseDayTime, dayEntity))
-            .collect(Collectors.toList());
+            .toList();
     }
 
     private ActualHearingDayPausesEntity toActualHearingDayPausesEntity(ActualHearingDayPauseDayTime dayPauseDayTime,
@@ -171,7 +171,7 @@ public class HearingActualsMapper {
         String partyId, List<ActualHearingPartyEntity> hearingPartyEntities) {
         final List<ActualHearingPartyEntity> matchingHearingPartyEntities = hearingPartyEntities.stream()
             .filter(hearingPartyEntity -> partyId.equals(hearingPartyEntity.getPartyId()))
-            .collect(Collectors.toList());
+            .toList();
 
         if (matchingHearingPartyEntities.size() != 1) {
             throw new BadRequestException(

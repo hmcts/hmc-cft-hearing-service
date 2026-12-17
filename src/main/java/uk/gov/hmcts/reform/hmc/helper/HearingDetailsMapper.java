@@ -28,17 +28,17 @@ public class HearingDetailsMapper {
 
     private final RequiredFacilitiesMapper requiredFacilitiesMapper;
 
-    private PanelRequirementsMapper panelRequirementsMapper;
+    private final PanelRequirementsMapper panelRequirementsMapper;
 
-    private PanelAuthorisationRequirementsMapper panelAuthorisationRequirementsMapper;
+    private final PanelAuthorisationRequirementsMapper panelAuthorisationRequirementsMapper;
 
-    private PanelSpecialismsMapper panelSpecialismsMapper;
+    private final PanelSpecialismsMapper panelSpecialismsMapper;
 
-    private PanelUserRequirementsMapper panelUserRequirementsMapper;
+    private final PanelUserRequirementsMapper panelUserRequirementsMapper;
 
-    private HearingChannelsMapper hearingChannelsMapper;
+    private final HearingChannelsMapper hearingChannelsMapper;
 
-    private ChangeReasonsMapper changeReasonsMapper;
+    private final ChangeReasonsMapper changeReasonsMapper;
 
     @Autowired
     public HearingDetailsMapper(NonStandardDurationsMapper nonStandardDurationsMapper,

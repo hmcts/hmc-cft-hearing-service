@@ -26,7 +26,7 @@ public class UnNotifiedHearingServiceImpl implements UnNotifiedHearingService {
 
     private final CaseHearingRequestRepository caseHearingRequestRepository;
     private final UnNotifiedHearingsRepository unNotifiedHearingsRepository;
-    private AccessControlService accessControlService;
+    private final AccessControlService accessControlService;
 
 
     @Autowired
