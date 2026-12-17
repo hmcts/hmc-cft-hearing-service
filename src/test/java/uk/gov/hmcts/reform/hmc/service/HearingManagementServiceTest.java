@@ -772,7 +772,7 @@ class HearingManagementServiceTest {
             List<RoleAssignment> roleAssignmentList = new ArrayList<>();
             roleAssignmentList.add(roleAssignment);
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(roleAssignmentList)
+                .roleAssignmentList(roleAssignmentList)
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
         }
@@ -931,7 +931,7 @@ class HearingManagementServiceTest {
         void shouldThrowResourceNotFoundExceptionWhenNoRoleAssignmentsReturned() {
             doReturn(USER_ID).when(securityUtils).getUserId();
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(Collections.emptyList())
+                .roleAssignmentList(Collections.emptyList())
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
             List<String> requiredRoles = Collections.emptyList();
@@ -949,7 +949,7 @@ class HearingManagementServiceTest {
             List<RoleAssignment> roleAssignmentList = new ArrayList<>();
             roleAssignmentList.add(roleAssignment);
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(roleAssignmentList)
+                .roleAssignmentList(roleAssignmentList)
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
             doReturn(USER_ID).when(securityUtils).getUserId();

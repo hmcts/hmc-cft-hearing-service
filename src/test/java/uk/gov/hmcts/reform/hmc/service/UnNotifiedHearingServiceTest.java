@@ -147,20 +147,20 @@ public class UnNotifiedHearingServiceTest {
         @Test
         void testWhenHearingStatusHasExceptionOnly() {
             LocalDateTime dateTime = LocalDateTime.now();
-            List<String> hearingStatus  = List.of("Exception");
+            List<String> hearingStatuses  = List.of("Exception");
             Exception exception = assertThrows(BadRequestException.class, () ->
                 unNotifiedHearingService.getUnNotifiedHearings(SERVICE_CODE_ABA1, dateTime, dateTime,
-                                                               hearingStatus));
+                                                               hearingStatuses));
             assertEquals(HEARING_STATUS_EXCEPTION, exception.getMessage());
         }
 
         @Test
         void testWhenHearingStatusHasExceptionAsOneParam() {
             LocalDateTime dateTime = LocalDateTime.now();
-            List<String> hearingStatus  = List.of("Listed","Exception");
+            List<String> hearingStatuses  = List.of("Listed","Exception");
             Exception exception = assertThrows(BadRequestException.class, () ->
                 unNotifiedHearingService.getUnNotifiedHearings(SERVICE_CODE_ABA1, dateTime, dateTime,
-                                                               hearingStatus));
+                                                               hearingStatuses));
             assertEquals(HEARING_STATUS_EXCEPTION, exception.getMessage());
         }
 

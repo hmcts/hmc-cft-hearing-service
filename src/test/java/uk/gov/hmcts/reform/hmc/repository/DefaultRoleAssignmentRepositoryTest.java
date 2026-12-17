@@ -92,13 +92,13 @@ class DefaultRoleAssignmentRepositoryTest {
 
         // First request so no entries in map and therefore if-none-match header should be empty
         assertTrue(authHeaders.getIfNoneMatch().isEmpty(), "if-none-match header should be empty");
-        assertRoleAssignments(resultFirst.getRoleAssignments(), ROLE_NAME_1);
+        assertRoleAssignments(resultFirst.getRoleAssignmentResources(), ROLE_NAME_1);
 
         RoleAssignmentResponse resultSecond = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
 
         // Second request so if-none-match header should contain ETag value returned by first
         assertIfNoneMatchHeaderHasETag(authHeaders.getIfNoneMatch(), ETAG_VALUE);
-        assertRoleAssignments(resultSecond.getRoleAssignments(), ROLE_NAME_1);
+        assertRoleAssignments(resultSecond.getRoleAssignmentResources(), ROLE_NAME_1);
 
         verify(securityUtils, times(2)).authorizationHeaders();
         verify(applicationParams, times(2)).amGetRoleAssignmentsUrl();
@@ -130,12 +130,12 @@ class DefaultRoleAssignmentRepositoryTest {
         RoleAssignmentResponse resultFirst = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
 
         assertTrue(authHeaders.getIfNoneMatch().isEmpty(), "if-none-match header should be empty");
-        assertRoleAssignments(resultFirst.getRoleAssignments(), ROLE_NAME_1);
+        assertRoleAssignments(resultFirst.getRoleAssignmentResources(), ROLE_NAME_1);
 
         RoleAssignmentResponse resultSecond = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
 
         assertIfNoneMatchHeaderHasETag(authHeaders.getIfNoneMatch(), ETAG_VALUE);
-        assertRoleAssignments(resultSecond.getRoleAssignments(), ROLE_NAME_2);
+        assertRoleAssignments(resultSecond.getRoleAssignmentResources(), ROLE_NAME_2);
 
         verify(securityUtils, times(2)).authorizationHeaders();
         verify(applicationParams, times(2)).amGetRoleAssignmentsUrl();
@@ -161,13 +161,13 @@ class DefaultRoleAssignmentRepositoryTest {
             .thenReturn(responseEntityNotModified);
 
         RoleAssignmentResponse responseOk = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
-        assertRoleAssignments(responseOk.getRoleAssignments(), ROLE_NAME_1);
+        assertRoleAssignments(responseOk.getRoleAssignmentResources(), ROLE_NAME_1);
 
         RoleAssignmentResponse responseOkNoETag = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
-        assertRoleAssignments(responseOkNoETag.getRoleAssignments(), ROLE_NAME_2);
+        assertRoleAssignments(responseOkNoETag.getRoleAssignmentResources(), ROLE_NAME_2);
 
         RoleAssignmentResponse responseNotModified = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
-        assertRoleAssignments(responseNotModified.getRoleAssignments(), ROLE_NAME_1);
+        assertRoleAssignments(responseNotModified.getRoleAssignmentResources(), ROLE_NAME_1);
 
         verify(securityUtils, times(3)).authorizationHeaders();
         verify(applicationParams, times(3)).amGetRoleAssignmentsUrl();
@@ -238,7 +238,7 @@ class DefaultRoleAssignmentRepositoryTest {
         RoleAssignmentResponse result = defaultRoleAssignmentRepository.getRoleAssignments(USER_ID);
 
         assertNotNull(result, "RoleAssignmentResponse should not be null");
-        assertNull(result.getRoleAssignments(), "RoleAssignments should be null");
+        assertNull(result.getRoleAssignmentResources(), "RoleAssignments should be null");
 
         verify(securityUtils).authorizationHeaders();
         verify(applicationParams).amGetRoleAssignmentsUrl();
@@ -252,7 +252,7 @@ class DefaultRoleAssignmentRepositoryTest {
         when(securityUtils.authorizationHeaders()).thenReturn(authHeaders);
 
         RoleAssignmentResponse roleAssignmentResponse = new RoleAssignmentResponse();
-        roleAssignmentResponse.setRoleAssignments(Collections.emptyList());
+        roleAssignmentResponse.setRoleAssignmentResources(Collections.emptyList());
 
         ResponseEntity<RoleAssignmentResponse> responseEntity = createResponseEntityOk(roleAssignmentResponse);
 
@@ -266,7 +266,7 @@ class DefaultRoleAssignmentRepositoryTest {
 
         assertNotNull(result, "RoleAssignmentResponse should not be null");
 
-        List<RoleAssignmentResource> roleAssignments = result.getRoleAssignments();
+        List<RoleAssignmentResource> roleAssignments = result.getRoleAssignmentResources();
         assertNotNull(roleAssignments, "RoleAssignments should not be null");
         assertTrue(roleAssignments.isEmpty(), "RoleAssignments should be empty");
 
@@ -304,7 +304,7 @@ class DefaultRoleAssignmentRepositoryTest {
         roleAssignmentResource.setRoleName(roleName);
 
         RoleAssignmentResponse roleAssignmentResponse = new RoleAssignmentResponse();
-        roleAssignmentResponse.setRoleAssignments(List.of(roleAssignmentResource));
+        roleAssignmentResponse.setRoleAssignmentResources(List.of(roleAssignmentResource));
 
         return new ResponseEntity<>(roleAssignmentResponse, responseHeaders, HttpStatus.OK);
     }
@@ -327,7 +327,7 @@ class DefaultRoleAssignmentRepositoryTest {
         roleAssignmentResource.setRoleName(roleName);
 
         RoleAssignmentResponse roleAssignmentResponse = new RoleAssignmentResponse();
-        roleAssignmentResponse.setRoleAssignments(List.of(roleAssignmentResource));
+        roleAssignmentResponse.setRoleAssignmentResources(List.of(roleAssignmentResource));
 
         return new ResponseEntity<>(roleAssignmentResponse, responseHeaders, HttpStatus.OK);
     }

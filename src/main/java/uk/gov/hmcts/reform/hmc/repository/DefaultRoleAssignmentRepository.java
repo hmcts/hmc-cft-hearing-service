@@ -120,12 +120,12 @@ public class DefaultRoleAssignmentRepository implements RoleAssignmentRepository
             return false;
         }
 
-        List<RoleAssignmentResource> roleAssignments = body.getRoleAssignments();
-        if (roleAssignments == null) {
+        List<RoleAssignmentResource> roleAssignmentResources = body.getRoleAssignmentResources();
+        if (roleAssignmentResources == null) {
             return false;
         }
 
-        return !roleAssignments.isEmpty();
+        return !roleAssignmentResources.isEmpty();
     }
 
     private String getETag(String etag) {

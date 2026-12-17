@@ -43,6 +43,7 @@ public class OverrideAuditService {
     private final UrlManager dataStoreUrlManager;
 
     // To overcome circular dependency issue
+    @SuppressWarnings("java:S6813")
     @Lazy @Autowired @Setter
     private SecurityUtils securityUtils;
 

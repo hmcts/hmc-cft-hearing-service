@@ -114,7 +114,7 @@ public class AccessControlServiceImpl implements AccessControlService {
 
     private List<RoleAssignment> verifyRoleAccess(List<String> requiredRoles) {
         RoleAssignments roleAssignments = roleAssignmentService.getRoleAssignments(securityUtils.getUserId());
-        if (roleAssignments.getRoleAssignments().isEmpty()) {
+        if (roleAssignments.getRoleAssignmentList().isEmpty()) {
             throw new ResourceNotFoundException(String.format(ROLE_ASSIGNMENTS_NOT_FOUND, securityUtils.getUserId()));
         }
         List<RoleAssignment> filteredRoleAssignments = filterRoleAssignments(roleAssignments);
@@ -169,7 +169,7 @@ public class AccessControlServiceImpl implements AccessControlService {
     }
 
     private List<RoleAssignment> filterRoleAssignments(RoleAssignments roleAssignments) {
-        return roleAssignments.getRoleAssignments()
+        return roleAssignments.getRoleAssignmentList()
             .stream()
             .filter(RoleAssignment::isNotExpiredRoleAssignment)
             .filter(roleAssignment -> roleAssignment.getRoleType().equalsIgnoreCase("ORGANISATION")

@@ -146,7 +146,7 @@ public class FutureHearingsLinkedHearingGroupService {
         }
         hearingGroup.setGroupHearings(caseListingArrayList);
         LinkedHearingGroup linkedHearingGroup = new LinkedHearingGroup();
-        linkedHearingGroup.setLinkedHearingGroup(hearingGroup);
+        linkedHearingGroup.setHearingGroup(hearingGroup);
         return linkedHearingGroup;
     }
 

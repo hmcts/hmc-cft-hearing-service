@@ -24,7 +24,7 @@ class ApplicationParamsTest {
     private RoleAssignmentUrlManager roleAssignmentUrlManager;
 
     @InjectMocks
-    private final ApplicationParams applicationParams = new ApplicationParams();
+    private final ApplicationParams applicationParams = new ApplicationParams(roleAssignmentUrlManager);
 
 
 

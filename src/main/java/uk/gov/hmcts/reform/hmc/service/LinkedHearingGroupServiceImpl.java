@@ -105,7 +105,7 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
                                             HMC, null, hearingEntities);
         } catch (BadFutureHearingRequestException requestException) {
             futureHearingsLinkedHearingGroupService.deleteLinkedHearingGroups(
-                linkedHearingGroup.getLinkedHearingGroup().getGroupClientReference(),
+                linkedHearingGroup.getHearingGroup().getGroupClientReference(),
                 hearingLinkGroupRequest
             );
             JsonNode errorDescription = objectMapper.convertValue(REJECTED_BY_LIST_ASSIST, JsonNode.class);
@@ -114,7 +114,7 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
             throw new BadRequestException(REJECTED_BY_LIST_ASSIST);
         } catch (FutureHearingServerException serverException) {
             futureHearingsLinkedHearingGroupService.deleteLinkedHearingGroups(
-                linkedHearingGroup.getLinkedHearingGroup().getGroupClientReference(),
+                linkedHearingGroup.getHearingGroup().getGroupClientReference(),
                 hearingLinkGroupRequest
             );
             JsonNode errorDescription = objectMapper.convertValue(LIST_ASSIST_FAILED_TO_RESPOND, JsonNode.class);

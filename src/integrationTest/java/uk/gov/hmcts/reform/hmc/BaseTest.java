@@ -128,7 +128,7 @@ public class BaseTest {
 
     private void stubRoleAssignments() {
         RoleAssignmentResponse response = new RoleAssignmentResponse();
-        response.setRoleAssignments(List.of(
+        response.setRoleAssignmentResources(List.of(
             stubGenericRoleAssignment(HEARING_MANAGER),
             stubGenericRoleAssignment(HEARING_VIEWER),
             stubGenericRoleAssignment(LISTED_HEARING_VIEWER)

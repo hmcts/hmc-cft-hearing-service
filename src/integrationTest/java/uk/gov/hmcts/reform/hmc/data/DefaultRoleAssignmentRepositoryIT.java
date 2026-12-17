@@ -147,10 +147,10 @@ class DefaultRoleAssignmentRepositoryIT extends BaseTest {
                         ));
 
             RoleAssignmentResponse roleAssignments = roleAssignmentRepository.getRoleAssignments(ACTOR_ID);
-            assertThat(roleAssignments.getRoleAssignments().size(), is(0));
+            assertThat(roleAssignments.getRoleAssignmentResources().size(), is(0));
 
             RoleAssignmentResponse roleAssignments1 = roleAssignmentRepository.getRoleAssignments(ACTOR_ID);
-            assertThat(roleAssignments1.getRoleAssignments().size(), is(0));
+            assertThat(roleAssignments1.getRoleAssignmentResources().size(), is(0));
         }
 
         @DisplayName("should error on 400 when GET roleAssignments")
@@ -194,8 +194,8 @@ class DefaultRoleAssignmentRepositoryIT extends BaseTest {
         private void validateRoleAssignments(String id) {
             RoleAssignmentResponse roleAssignments = roleAssignmentRepository.getRoleAssignments(ACTOR_ID);
 
-            assertThat(roleAssignments.getRoleAssignments().size(), is(1));
-            RoleAssignmentResource roleAssignmentResource = roleAssignments.getRoleAssignments().get(0);
+            assertThat(roleAssignments.getRoleAssignmentResources().size(), is(1));
+            RoleAssignmentResource roleAssignmentResource = roleAssignments.getRoleAssignmentResources().get(0);
             assertThat(roleAssignmentResource.getId(), is(id));
             assertThat(roleAssignmentResource.getActorIdType(), is(ACTOR_ID_TYPE));
             assertThat(roleAssignmentResource.getActorId(), is(ACTOR_ID));

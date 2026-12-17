@@ -7,5 +7,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LinkedHearingGroup {
 
-    private HearingGroup linkedHearingGroup;
+    private HearingGroup hearingGroup;
 }

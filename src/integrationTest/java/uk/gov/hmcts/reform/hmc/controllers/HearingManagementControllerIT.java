@@ -507,7 +507,7 @@ class HearingManagementControllerIT extends BaseTest {
         stubSuccessfullyValidateHearingObject(createHearingRequest);
         List<RoleAssignmentResource> resourceList = new ArrayList<>();
         RoleAssignmentResponse roleAssignmentResponse = new RoleAssignmentResponse();
-        roleAssignmentResponse.setRoleAssignments(resourceList);
+        roleAssignmentResponse.setRoleAssignmentResources(resourceList);
         stubReturn200RoleAssignments(USER_ID, roleAssignmentResponse);
         mockMvc.perform(post(URL_HEARING)
                             .header(SERVICE_AUTHORIZATION, serviceJwtDefinition)
@@ -532,7 +532,7 @@ class HearingManagementControllerIT extends BaseTest {
         List<RoleAssignmentResource> roleAssignmentList = new ArrayList<>();
         roleAssignmentList.add(resource);
         RoleAssignmentResponse response = new RoleAssignmentResponse();
-        response.setRoleAssignments(roleAssignmentList);
+        response.setRoleAssignmentResources(roleAssignmentList);
         stubReturn200RoleAssignments(USER_ID, response);
         mockMvc.perform(post(URL_HEARING)
                             .header(SERVICE_AUTHORIZATION, serviceJwtDefinition)
@@ -619,7 +619,7 @@ class HearingManagementControllerIT extends BaseTest {
         roleAssignmentList.add(resource);
         roleAssignmentList.add(hearingViewer);
         RoleAssignmentResponse response = new RoleAssignmentResponse();
-        response.setRoleAssignments(roleAssignmentList);
+        response.setRoleAssignmentResources(roleAssignmentList);
         stubReturn200RoleAssignments(USER_ID, response);
     }
 

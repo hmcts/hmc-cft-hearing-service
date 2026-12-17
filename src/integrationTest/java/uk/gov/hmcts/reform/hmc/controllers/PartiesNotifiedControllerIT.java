@@ -72,7 +72,7 @@ class PartiesNotifiedControllerIT extends BaseTest {
         roleAssignmentList.add(resource);
         roleAssignmentList.add(hearingViewer);
         RoleAssignmentResponse response = new RoleAssignmentResponse();
-        response.setRoleAssignments(roleAssignmentList);
+        response.setRoleAssignmentResources(roleAssignmentList);
         stubReturn200RoleAssignments(USER_ID, response);
     }
 

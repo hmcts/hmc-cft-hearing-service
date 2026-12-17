@@ -65,7 +65,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
 
             assertAll(
                 () -> assertThat(roleAssignments.size(), is(2)),
@@ -89,7 +89,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertNull(roleAssignments);
         }
 
@@ -99,7 +99,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertNull(roleAssignments);
         }
 
@@ -110,7 +110,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertAll(
                 () -> assertThat(roleAssignments.size(), is(1)),
                 () -> assertNull(roleAssignments.get(0))
@@ -132,7 +132,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
 
             assertAll(
                 () -> assertThat(roleAssignments.size(), is(2)),
@@ -153,7 +153,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertNull(roleAssignments);
         }
 
@@ -164,7 +164,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertAll(
                 () -> assertThat(roleAssignments.size(), is(1)),
                 () -> assertNull(roleAssignments.get(0))
@@ -181,7 +181,7 @@ class RoleAssignmentsMapperTest {
 
             RoleAssignments mapped = instance.toRoleAssignments(response);
 
-            List<RoleAssignment> roleAssignments = mapped.getRoleAssignments();
+            List<RoleAssignment> roleAssignments = mapped.getRoleAssignmentList();
             assertAll(
                 () -> assertThat(roleAssignments.size(), is(1)),
                 () -> assertThat(roleAssignments.get(0).getId(), is(ASSIGNMENT_1)),
@@ -243,7 +243,7 @@ class RoleAssignmentsMapperTest {
     private static RoleAssignmentResponse createRoleAssignmentResponse(
         List<RoleAssignmentResource> roleAssignments) {
         return RoleAssignmentResponse.builder()
-            .roleAssignments(roleAssignments)
+            .roleAssignmentResources(roleAssignments)
             .build();
     }
 
