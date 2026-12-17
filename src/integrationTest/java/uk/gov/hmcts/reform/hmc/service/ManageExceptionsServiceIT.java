@@ -29,6 +29,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_COMMIT_FAIL_EVENT;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.MANAGE_EXCEPTION_SUCCESS_MESSAGE;
@@ -103,6 +104,8 @@ public class ManageExceptionsServiceIT extends BaseTest {
         @Sql(scripts = {DELETE_HEARING_DATA_SCRIPT, INSERT_HEARINGS})
         void testManageExceptions_SecondDatabaseUpdateFailsWithoutRollingBackFirst() {
             try {
+                jdbcTemplate.update("UPDATE hearing SET error_code = ?, error_description = ? WHERE hearing_id = ?",
+                                   987, "original hearing error", 2000000001L);
                 jdbcTemplate.execute("""
                     CREATE OR REPLACE FUNCTION fail_second_manage_exception_update()
                     RETURNS TRIGGER AS $$
@@ -132,9 +135,18 @@ public class ManageExceptionsServiceIT extends BaseTest {
                 assertSupportRequestResponse(response, 1, hearingID2, FAILURE_STATUS,
                     MANAGE_EXCEPTION_COMMIT_FAIL);
                 assertEquals(CANCELLED.toString(), hearingRepository.findById(2000000000L).orElseThrow().getStatus());
-                assertEquals(EXCEPTION.name(), hearingRepository.findById(2000000001L).orElseThrow().getStatus());
-                assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL_EVENT,
-                    hearingStatusAuditRepository.findByHearingId(hearingID2).get(0).getHearingEvent());
+                HearingEntity failedHearing = hearingRepository.findById(2000000001L).orElseThrow();
+                assertEquals(EXCEPTION.name(), failedHearing.getStatus());
+                assertEquals(Integer.valueOf(987), failedHearing.getErrorCode());
+                assertEquals("original hearing error", failedHearing.getErrorDescription());
+
+                var failureAudit = hearingStatusAuditRepository.findByHearingId(hearingID2).getFirst();
+                assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, failureAudit.getHearingEvent());
+                assertEquals(EXCEPTION.name(), failureAudit.getStatus());
+                assertTrue(failureAudit.getOtherInfo().asText()
+                               .contains("DB commit failed: "));
+                assertTrue(failureAudit.getOtherInfo().asText()
+                               .contains("forced manage exception update failure"));
             } finally {
                 jdbcTemplate.execute("DROP TRIGGER IF EXISTS fail_second_manage_exception_update_trigger ON hearing");
                 jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_second_manage_exception_update()");

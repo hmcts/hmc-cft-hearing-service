@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -37,6 +38,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,6 +46,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -252,15 +255,27 @@ class ManageExceptionsServiceTest {
         void processSingle_returnsFailure_and_audits_when_commit_fails() throws Exception {
             HearingEntity entity = TestingUtil.getHearingEntity(2000000000L, EXCEPTION.name(),
                                                                 "9856815055686759");
+            entity.setErrorCode(100);
+            entity.setErrorDescription("original hearing error");
             entity.setLastGoodStatus(HearingStatus.LISTED.name());
+            HearingEntity persistedEntity = TestingUtil.getHearingEntity(2000000000L, EXCEPTION.name(),
+                                                                         "9856815055686759");
+            persistedEntity.setErrorCode(100);
+            persistedEntity.setErrorDescription("original hearing error");
+            when(hearingRepository.findById(entity.getId())).thenReturn(Optional.of(persistedEntity));
             SupportRequest req = new SupportRequest();
             req.setHearingId("2000000000");
             req.setCaseRef("9856815055686759");
             req.setAction(ROLLBACK.label);
             req.setNotes("testing DB commit failure");
             JsonNode otherInfo = OBJECT_MAPPER.convertValue("test data", JsonNode.class);
-            doThrow(new RuntimeException("Db commit fail"))
-                .when(manageExceptionItemService).updateAndAudit(any(), anyString(), anyString(), any());
+            doAnswer(invocation -> {
+                HearingEntity attemptedEntity = invocation.getArgument(0);
+                attemptedEntity.setStatus("CANCELLED");
+                attemptedEntity.setErrorCode(null);
+                attemptedEntity.setErrorDescription(null);
+                throw new RuntimeException("Db commit fail");
+            }).when(manageExceptionItemService).updateAndAudit(any(), anyString(), anyString(), any());
             when(objectMapper.convertValue(anyString(), eq(JsonNode.class)))
                 .thenReturn(otherInfo);
 
@@ -277,16 +292,15 @@ class ManageExceptionsServiceTest {
             assertEquals(String.valueOf(entity.getId()), resp.getHearingId());
             assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL, resp.getMessage());
 
-            HearingStatusAuditContext context =
-                HearingStatusAuditContext.builder()
-                .hearingEntity(entity)
-                .hearingEvent(MANAGE_EXCEPTION_COMMIT_FAIL_EVENT)
-                .source(TECH_ADMIN_UI_SERVICE)
-                .target(HMC)
-                .useCurrentTimestamp(true)
-                .otherInfo(otherInfo)
-                .build();
-            verify(hearingStatusAuditService).saveAuditTriageDetailsForSupportTools(context);
+            ArgumentCaptor<HearingStatusAuditContext> contextCaptor =
+                ArgumentCaptor.forClass(HearingStatusAuditContext.class);
+            verify(hearingStatusAuditService).saveAuditTriageDetailsForSupportTools(contextCaptor.capture());
+            HearingStatusAuditContext context = contextCaptor.getValue();
+            assertEquals(EXCEPTION.name(), context.getHearingEntity().getStatus());
+            assertEquals(Integer.valueOf(100), context.getHearingEntity().getErrorCode());
+            assertEquals("original hearing error", context.getHearingEntity().getErrorDescription());
+            assertEquals(MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, context.getHearingEvent());
+            assertEquals(otherInfo, context.getOtherInfo());
             verify(manageExceptionItemService, times(1))
                 .updateAndAudit(entity, entity.getLastGoodStatus(), TECH_ADMIN_UI_SERVICE, otherInfo);
         }

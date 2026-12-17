@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.hmc.validator;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import uk.gov.hmcts.reform.hmc.BaseTest;
 import uk.gov.hmcts.reform.hmc.data.HearingEntity;
@@ -29,6 +30,7 @@ class LinkedHearingValidatorIT extends BaseTest {
 
     private static final Long HEARING_ID_DOES_NOT_EXIST_ONE = 2000000002L;
     private static final Long HEARING_ID_DOES_NOT_EXIST_TWO = 2000000003L;
+    private static final Long LISTED_HEARING_WITH_RESPONSE_ID = 2000000010L;
 
     private static final String GROUP_NAME = "name";
     private static final String GROUP_REASON = "GR";
@@ -42,14 +44,17 @@ class LinkedHearingValidatorIT extends BaseTest {
     private final HearingRepository hearingRepository;
 
     private final LinkedHearingValidator linkedHearingValidator;
+    private final JdbcTemplate jdbcTemplate;
 
     @Autowired
     public LinkedHearingValidatorIT(EntityManager entityManager,
                                     HearingRepository hearingRepository,
-                                    LinkedHearingValidator linkedHearingValidator) {
+                                    LinkedHearingValidator linkedHearingValidator,
+                                    JdbcTemplate jdbcTemplate) {
         this.entityManager = entityManager;
         this.hearingRepository = hearingRepository;
         this.linkedHearingValidator = linkedHearingValidator;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Test
@@ -64,6 +69,24 @@ class LinkedHearingValidatorIT extends BaseTest {
         assertLinkedGroupDetails(linkedGroupDetails);
         assertHearingLinkedOrderAndGroup(HEARING_ID_ONE, 1L, linkedGroupDetails);
         assertHearingLinkedOrderAndGroup(HEARING_ID_TWO, 2L, linkedGroupDetails);
+    }
+
+    @Test
+    @Sql(scripts = {SCRIPT_DELETE_HEARING_TABLES, "classpath:sql/insert-actualhearings.sql"})
+    void validateHearingLinkGroupRequest_ListedHearingWithoutCallerTransaction() {
+        jdbcTemplate.update("UPDATE hearing_day_details SET start_date_time = CURRENT_TIMESTAMP + INTERVAL '1 day' "
+                                + "WHERE hearing_response_id = 4");
+        HearingLinkGroupRequest request = createHearingLinkGroupRequest(
+            List.of(new LinkHearingDetails(String.valueOf(LISTED_HEARING_WITH_RESPONSE_ID), 1))
+        );
+
+        List<HearingEntity> validatedHearings = linkedHearingValidator.validateHearingLinkGroupRequest(request, null);
+
+        assertEquals(1, validatedHearings.size());
+        HearingEntity validatedHearing = validatedHearings.getFirst();
+        assertEquals(LISTED_HEARING_WITH_RESPONSE_ID, validatedHearing.getId());
+        assertFalse(validatedHearing.getHearingResponses().isEmpty());
+        assertFalse(validatedHearing.getHearingResponses().getFirst().getHearingDayDetails().isEmpty());
     }
 
     @Test

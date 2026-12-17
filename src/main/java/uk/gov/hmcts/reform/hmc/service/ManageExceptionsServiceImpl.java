@@ -119,7 +119,10 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
             log.error("DB commit failed for hearing ID {}: {}", entity.getId(), e.getMessage(), e);
             JsonNode otherInfo = objectMapper.convertValue("DB commit failed: " + e.getMessage(), JsonNode.class);
             manageExceptionItemService.executeInNewTransaction(() -> {
-                saveAuditEntity(entity, MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, serviceName, otherInfo);
+                HearingEntity persistedEntity = hearingRepository.findById(entity.getId())
+                    .orElseThrow(() -> new IllegalStateException(
+                        "Could not reload hearing " + entity.getId() + " for failure audit"));
+                saveAuditEntity(persistedEntity, MANAGE_EXCEPTION_COMMIT_FAIL_EVENT, serviceName, otherInfo);
                 return null;
             });
             return createResponse(String.valueOf(entity.getId()), ManageRequestStatus.FAILURE.label,

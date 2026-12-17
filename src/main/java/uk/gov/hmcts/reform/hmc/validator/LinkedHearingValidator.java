@@ -1,11 +1,11 @@
 package uk.gov.hmcts.reform.hmc.validator;
 
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import uk.gov.hmcts.reform.hmc.data.HearingDayDetailsEntity;
 import uk.gov.hmcts.reform.hmc.data.HearingEntity;
 import uk.gov.hmcts.reform.hmc.data.HearingResponseEntity;
@@ -89,6 +89,7 @@ public class LinkedHearingValidator {
         }
     }
 
+    @Transactional(readOnly = true)
     public void validateHearingLinkGroupRequestForUpdate(String requestId,
                                                           HearingLinkGroupRequest hearingLinkGroupRequest) {
         validateRequestId(requestId, INVALID_LINKED_GROUP_REQUEST_ID_DETAILS);
@@ -166,6 +167,7 @@ public class LinkedHearingValidator {
         return errorMessages;
     }
 
+    @Transactional(readOnly = true)
     public List<HearingEntity> validateHearingLinkGroupRequest(HearingLinkGroupRequest hearingLinkGroupRequest,
                                                                String requestId) {
         checkLinkedGroupInActiveStatus(requestId);
@@ -401,6 +403,7 @@ public class LinkedHearingValidator {
                 .getStartDateTime().toLocalDate();
     }
 
+    @Transactional(readOnly = true)
     public void validateHearingActualsStatus(Long hearingId, String errorMessage) {
         String status = hearingRepository.getStatus(hearingId);
         DeleteHearingStatus deleteHearingStatus = getDeleteHearingStatus(status);
