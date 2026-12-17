@@ -313,6 +313,10 @@ class ManageExceptionsServiceTest {
             request.setSupportRequests(requests);
             List<Long> hearingIds = List.of(entities.get(0).getId(), entities.get(1).getId());
             when(hearingRepository.getHearings(hearingIds)).thenReturn(entities);
+            HearingEntity persistedSecondHearing = TestingUtil.getHearingEntityForFinalState(
+                entities.get(1).getId(), EXCEPTION.name(), "9856815055686759");
+            when(hearingRepository.findById(entities.get(1).getId()))
+                .thenReturn(Optional.of(persistedSecondHearing));
             doThrow(new RuntimeException("second hearing write failed"))
                 .when(manageExceptionItemService)
                 .updateAndAudit(eq(entities.get(1)), anyString(), anyString(), any());
