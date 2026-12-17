@@ -8,8 +8,8 @@ public enum HearingCode {
     CLOSED(8, "CLOSED"),
     EXCEPTION(-1, "EXCEPTION");
 
-    private int number;
-    private String label;
+    private final int number;
+    private final String label;
 
     HearingCode(int number, String label) {
         this.number = number;
