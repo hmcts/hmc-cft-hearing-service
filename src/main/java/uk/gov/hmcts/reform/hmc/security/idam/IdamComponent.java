@@ -9,12 +9,12 @@ import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 @Component
 @Slf4j
-public class IdamRepository {
+public class IdamComponent {
 
     private final IdamClient idamClient;
 
     @Autowired
-    public IdamRepository(IdamClient idamClient) {
+    public IdamComponent(IdamClient idamClient) {
         this.idamClient = idamClient;
     }
 

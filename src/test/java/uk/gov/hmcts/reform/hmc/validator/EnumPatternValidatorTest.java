@@ -57,14 +57,8 @@ class EnumPatternValidatorTest {
 
     @Test
     void whenInvalidLocationTypeIsNull() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "Id", null);
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
+        testInvalidLocationScenario("Id", null,"Unsupported type for locationType");
+
     }
 
     private void setLocation(HearingLocation location, String id, String o) {
@@ -74,39 +68,31 @@ class EnumPatternValidatorTest {
 
     @Test
     void whenInvalidLocationTypeIsEmpty() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "Id", "");
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
+        testInvalidLocationScenario("Id", "","Unsupported type for locationType");
     }
 
     @Test
     void whenInvalidLocationIdIsEmpty() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "", LocationType.CLUSTER.toString());
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals(LOCATION_ID_EMPTY, validationErrors.get(0));
+        testInvalidLocationScenario("", LocationType.CLUSTER.toString(), LOCATION_ID_EMPTY);
     }
 
     @Test
     void whenInvalidLocationType() {
+        testInvalidLocationScenario("Loc", "Loc","Unsupported type for locationType");
+    }
+
+    private void testInvalidLocationScenario(String id, String o, String expected) {
         HearingLocation location = new HearingLocation();
-        setLocation(location, "Loc", "Loc");
+        setLocation(location, id, o);
         Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
         assertFalse(violations.isEmpty());
         assertEquals(1, violations.size());
         List<String> validationErrors = new ArrayList<>();
         violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
+        assertEquals(expected, validationErrors.get(0));
     }
+
+
 
     @Test
     void whenValidLocationType() {

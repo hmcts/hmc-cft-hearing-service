@@ -15,7 +15,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
-import uk.gov.hmcts.reform.hmc.security.idam.IdamRepository;
+import uk.gov.hmcts.reform.hmc.security.idam.IdamComponent;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ class SecurityUtilsTest {
     private SecurityContext securityContext;
 
     @Mock
-    private IdamRepository idamRepository;
+    private IdamComponent idamComponent;
 
     @Mock
     private AuthTokenGenerator serviceTokenGenerator;
@@ -78,7 +78,7 @@ class SecurityUtilsTest {
             .uid(USER_ID)
             .sub("emailId@a.com")
             .build();
-        doReturn(userInfo).when(idamRepository).getUserInfo(USER_JWT);
+        doReturn(userInfo).when(idamComponent).getUserInfo(USER_JWT);
     }
 
     @Test

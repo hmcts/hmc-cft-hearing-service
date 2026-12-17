@@ -40,20 +40,22 @@ class UnAvailabilityDetailMapperTest {
 
     @Test
     void shouldThrowErrorWhenUnavailabilityTypeIsEmpty() {
-        UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails("");
-        PartyDetails partyDetail = new PartyDetails();
-        partyDetail.setUnavailabilityRanges(rangeDetails);
-        HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
-        Exception exception = assertThrows(BadRequestException.class, () ->
-            mapper.modelToEntity(partyDetail, hearingPartyEntity));
-        assertEquals("unsupported type for unavailability type", exception.getMessage());
+        testUnavailabilityTypeScenario("");
     }
 
     @Test
     void shouldThrowErrorWhenUnavailabilityTypeIsNull() {
+        testUnavailabilityTypeScenario(null);
+    }
+
+    @Test
+    void shouldThrowErrorWhenUnavailabilityTypeIsInvalid() {
+        testUnavailabilityTypeScenario("random");
+    }
+
+    private void testUnavailabilityTypeScenario(String value) {
         UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails(null);
+        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails(value);
         PartyDetails partyDetail = new PartyDetails();
         partyDetail.setUnavailabilityRanges(rangeDetails);
         HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
@@ -62,17 +64,7 @@ class UnAvailabilityDetailMapperTest {
         assertEquals("unsupported type for unavailability type", exception.getMessage());
     }
 
-    @Test
-    void shouldThrowErrorWhenUnavailabilityTypeIsInvalid() {
-        UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails("random");
-        PartyDetails partyDetail = new PartyDetails();
-        partyDetail.setUnavailabilityRanges(rangeDetails);
-        HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
-        Exception exception = assertThrows(BadRequestException.class, () ->
-            mapper.modelToEntity(partyDetail, hearingPartyEntity));
-        assertEquals("unsupported type for unavailability type", exception.getMessage());
-    }
+
 
     @Test
     void modelToEntityTest_RangeDetailsEmpty() {
