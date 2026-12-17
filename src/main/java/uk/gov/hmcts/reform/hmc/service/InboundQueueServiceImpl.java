@@ -83,6 +83,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
     }
 
     @Override
+    @Transactional
     public void processMessage(JsonNode message,
                                ServiceBusReceivedMessageContext messageContext)
         throws JsonProcessingException {
@@ -99,6 +100,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
     }
 
     @Override
+    @Transactional
     public void catchExceptionAndUpdateHearing(Map<String, Object> applicationProperties, Exception exception) {
         if (applicationProperties.containsKey(HEARING_ID)) {
             Long hearingId = Long.valueOf(applicationProperties.get(HEARING_ID).toString());
@@ -173,7 +175,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             hearingRepository.save(hearingToSave);
             HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingToSave);
             messageSenderToTopicConfiguration
-                .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                              hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                              getDeploymentIdForHearing(hearingResult.get()));
             if (hmcHearingResponse.getHearingUpdate().getHmcStatus().equals(HearingStatus.EXCEPTION.name())) {
@@ -235,7 +237,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             if (hearingEntity.isPresent()) {
                 HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingEntity.get());
                 messageSenderToTopicConfiguration
-                    .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                    .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                                  hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                                  getDeploymentIdForHearing(hearingResult.get()));
                 HearingStatusAuditContext hearingStatusAuditContext =
@@ -268,7 +270,7 @@ public class InboundQueueServiceImpl implements InboundQueueService {
             HearingEntity hearingEntity = hearingRepository.save(hearingToSave);
             HmcHearingResponse hmcHearingResponse = getHmcHearingResponse(hearingEntity);
             messageSenderToTopicConfiguration
-                .sendMessage(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
+                .sendMessageAfterCommit(objectMapperService.convertObjectToJsonNode(hmcHearingResponse).toString(),
                              hmcHearingResponse.getHmctsServiceCode(),hearingId.toString(),
                              getDeploymentIdForHearing(hearingResult.get()));
             if (hearingEntity.getStatus().equals(HearingStatus.EXCEPTION.name())) {
