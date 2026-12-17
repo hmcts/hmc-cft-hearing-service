@@ -51,10 +51,12 @@ public class LinkedHearingStatusAuditServiceImpl implements  LinkedHearingStatus
         LinkedHearingStatusAuditEntity linkedHearingStatusAuditEntity = new LinkedHearingStatusAuditEntity();
         linkedHearingStatusAuditEntity.setHmctsServiceId(hearingEntities.get(0).getLatestCaseHearingRequest()
                                                              .getHmctsServiceCode());
-        linkedHearingStatusAuditEntity.setLinkedGroupId(linkedGroupDetails.getLinkedGroupId().toString());
-        linkedHearingStatusAuditEntity.setLinkedGroupVersion(linkedGroupDetails.getLinkedGroupLatestVersion()
-                                                                 .toString());
-        linkedHearingStatusAuditEntity.setLinkedHearingEventDateTime(linkedGroupDetails.getRequestDateTime());
+        if (linkedGroupDetails != null) {
+            linkedHearingStatusAuditEntity.setLinkedGroupId(linkedGroupDetails.getLinkedGroupId().toString());
+            linkedHearingStatusAuditEntity.setLinkedGroupVersion(linkedGroupDetails.getLinkedGroupLatestVersion()
+                                                                     .toString());
+            linkedHearingStatusAuditEntity.setLinkedHearingEventDateTime(linkedGroupDetails.getRequestDateTime());
+        }
         linkedHearingStatusAuditEntity.setLinkedHearingEvent(hearingEvent);
         linkedHearingStatusAuditEntity.setHttpStatus(httpStatus);
         linkedHearingStatusAuditEntity.setSource(source);

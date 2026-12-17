@@ -58,7 +58,8 @@ public class SecurityUtils {
     }
 
     public String getUserId() {
-        return getUserInfo().getUid();
+        UserInfo userInfo = getUserInfo();
+        return (userInfo != null ? getUserInfo().getUid() : null);
     }
 
     public String getUserToken() {

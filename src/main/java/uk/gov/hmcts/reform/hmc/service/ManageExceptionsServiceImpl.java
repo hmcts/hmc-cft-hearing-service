@@ -21,6 +21,7 @@ import uk.gov.hmcts.reform.hmc.model.SupportRequest;
 import uk.gov.hmcts.reform.hmc.model.SupportRequestResponse;
 import uk.gov.hmcts.reform.hmc.repository.HearingRepository;
 import uk.gov.hmcts.reform.hmc.service.common.HearingStatusAuditService;
+import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.HashSet;
 import java.util.List;
@@ -148,7 +149,8 @@ public class ManageExceptionsServiceImpl implements ManageExceptionsService {
         if (!applicationParams.getAuthorisedSupportToolServices().contains(serviceName)) {
             throw new InvalidManageHearingServiceException(INVALID_MANAGE_HEARING_SERVICE_EXCEPTION);
         }
-        if (securityUtils.getUserInfo().getRoles().stream()
+        UserInfo userInfo = securityUtils.getUserInfo();
+        if (userInfo == null || userInfo.getRoles() == null || userInfo.getRoles().stream()
                 .noneMatch(supportRoles::contains)) {
             throw new InvalidManageHearingServiceException(INVALID_MANAGE_EXCEPTION_ROLE);
         }

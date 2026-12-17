@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static uk.gov.hmcts.reform.hmc.constants.Constants.DURATION_OF_DAY;
 
@@ -194,22 +195,20 @@ public class ListingMapper {
     }
 
     public boolean checkRoomAttributesByReasonableAdjustmentCode(List<Entity> entities) {
-        boolean match = true;
         if (entities != null && !entities.isEmpty()) {
-            for (Entity entity : entities) {
-                if (entity.getEntityOtherConsiderations() != null && !entity.getEntityOtherConsiderations().isEmpty()) {
-                    for (String reasonableAdjustment : entity.getEntityOtherConsiderations()) {
-                        Optional<RoomAttribute> roomAttributeByReasonableAdjustment =
-                            roomAttributesService.findByReasonableAdjustmentCode(reasonableAdjustment);
-                        if (roomAttributeByReasonableAdjustment.isEmpty()) {
-                            match = false;
-                            break;
-                        }
-                    }
+            Set<String> considerations = entities.stream()
+                .filter(e -> e.getEntityOtherConsiderations() != null)
+                .flatMap(e -> e.getEntityOtherConsiderations().stream())
+                .collect(Collectors.toSet());
+            for (String reasonableAdjustment : considerations) {
+                Optional<RoomAttribute> roomAttributeByReasonableAdjustment =
+                    roomAttributesService.findByReasonableAdjustmentCode(reasonableAdjustment);
+                if (roomAttributeByReasonableAdjustment.isEmpty()) {
+                    return false;
                 }
             }
         }
-        return match;
+        return true;
     }
 
     public List<String> getRoomAttributesByAttributeCode(List<String> facilityTypes) {

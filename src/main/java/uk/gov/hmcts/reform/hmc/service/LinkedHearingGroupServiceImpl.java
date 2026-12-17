@@ -193,8 +193,8 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
         Long linkedGroupId = linkedHearingValidator.validateHearingGroup(requestId);
         List<HearingEntity> linkedGroupHearings = hearingRepository.findByLinkedGroupId(linkedGroupId);
         Optional<LinkedGroupDetails> linkedGroupDetailsOptional = linkedGroupDetailsRepository.findById(linkedGroupId);
-        LinkedGroupDetails linkedGroupDetails;
-        linkedGroupDetails = (linkedGroupDetailsOptional.isPresent()) ? linkedGroupDetailsOptional.get() : null;
+
+        var linkedGroupDetails = (linkedGroupDetailsOptional.isPresent()) ? linkedGroupDetailsOptional.get() : null;
 
         invokeLinkedHearingAuditService(clientS2SToken,linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, null,
                                         HMC, null, linkedGroupHearings);
