@@ -22,9 +22,8 @@ public enum DayOfWeekUnavailable {
     }
 
     public static DayOfWeekUnavailable getByLabel(String label) {
-        DayOfWeekUnavailable dow = Arrays.stream(DayOfWeekUnavailable.values())
+        return Arrays.stream(DayOfWeekUnavailable.values())
             .filter(eachDow -> eachDow.toString().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny().orElse(null);
-        return dow;
     }
 }

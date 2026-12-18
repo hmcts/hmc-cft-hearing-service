@@ -55,14 +55,13 @@ public class CaseClassificationsMapper {
 
         val categoryParents = caseClassificationSubTypes.stream()
             .map(CaseCategory::getCategoryParent)
-            .collect(Collectors.toList());
+            .toList();
 
-        caseTypeValues.stream()
-            .forEach(caseType -> {
-                if (!categoryParents.contains(caseType)) {
-                    throw new BadRequestException(CASE_TYPE_CASE_SUBTYPE_ERROR);
-                }
-            });
+        caseTypeValues.forEach(caseType -> {
+            if (!categoryParents.contains(caseType)) {
+                throw new BadRequestException(CASE_TYPE_CASE_SUBTYPE_ERROR);
+            }
+        });
     }
 
     private CaseClassification buildCaseClassification(String hmctsServiceCode, CaseCategory caseClassificationSubType,

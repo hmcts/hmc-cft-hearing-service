@@ -18,9 +18,8 @@ public enum PartyType {
     }
 
     public static PartyType getByLabel(String label) {
-        PartyType partyType = Arrays.stream(PartyType.values())
+        return Arrays.stream(PartyType.values())
             .filter(eachPartyType -> eachPartyType.toString().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny().orElse(null);
-        return partyType;
     }
 }

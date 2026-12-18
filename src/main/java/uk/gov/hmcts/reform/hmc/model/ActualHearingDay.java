@@ -39,7 +39,7 @@ public class ActualHearingDay implements Serializable {
     private Boolean notRequired = false;
 
     public void setNotRequired(Boolean notRequired) {
-        this.notRequired = notRequired == null ? false : notRequired;
+        this.notRequired = Boolean.TRUE.equals(notRequired);
     }
 
     public boolean isEmpty() {

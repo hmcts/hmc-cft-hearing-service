@@ -22,11 +22,10 @@ public enum DayOfWeekUnAvailableType {
         if (label == null) {
             throw new BadRequestException("unsupported type for unavailability type");
         }
-        DayOfWeekUnAvailableType dowUnavailable = Arrays.stream(DayOfWeekUnAvailableType.values())
+        return Arrays.stream(DayOfWeekUnAvailableType.values())
             .filter(eachDowUnavailable -> eachDowUnavailable.getLabel().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny()
             .orElseThrow(() -> new BadRequestException("unsupported type for unavailability type"));
-        return dowUnavailable;
     }
 
 }

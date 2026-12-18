@@ -289,7 +289,7 @@ public class FutureHearingsLinkedHearingGroupService {
     }
 
     private void verifyAccess(List<HearingEntity> linkedGroupHearings, List<String> requiredRoles) {
-        linkedGroupHearings.stream()
+        linkedGroupHearings
             .forEach(hearingEntity -> accessControlService
                 .verifyAccess(hearingEntity.getId(), requiredRoles));
     }

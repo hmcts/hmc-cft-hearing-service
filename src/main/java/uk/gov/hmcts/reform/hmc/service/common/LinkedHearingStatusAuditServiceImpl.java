@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.hmc.service.common;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@Component
 @Slf4j
 public class LinkedHearingStatusAuditServiceImpl implements  LinkedHearingStatusAuditService {
 
@@ -69,7 +67,7 @@ public class LinkedHearingStatusAuditServiceImpl implements  LinkedHearingStatus
 
     private List<String> getHearingIdInStrings(List<HearingEntity> hearingEntities) {
         List<Long> hearingIdsLong = new ArrayList<>();
-        hearingEntities.stream()
+        hearingEntities
             .forEach(hearingEntity -> hearingIdsLong.add(hearingEntity.getId()));
         return hearingIdsLong.stream().map(Object::toString).toList();
     }

@@ -22,8 +22,6 @@ class RestTemplateConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(RestTemplateConfiguration.class);
 
-    private PoolingHttpClientConnectionManager cm;
-
     @Value("${http.client.max.total}")
     private int maxTotalHttpClient;
 
@@ -57,7 +55,7 @@ class RestTemplateConfiguration {
     }
 
     private HttpClient getHttpClient(final int timeout) {
-        cm = new PoolingHttpClientConnectionManager();
+
 
         LOG.info("maxTotalHttpClient: {}", maxTotalHttpClient);
         LOG.info("maxSecondsIdleConnection: {}", maxSecondsIdleConnection);
@@ -66,16 +64,18 @@ class RestTemplateConfiguration {
         LOG.info("connectionTimeout: {}", timeout);
         LOG.info("readTimeout: {}", readTimeout);
 
-        cm.setConnectionConfigResolver((route) -> ConnectionConfig.custom()
+        PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager();
+
+        cm.setConnectionConfigResolver(route -> ConnectionConfig.custom()
             .setConnectTimeout(Timeout.of(timeout, TimeUnit.MILLISECONDS))
             .setSocketTimeout(Timeout.of(timeout, TimeUnit.MILLISECONDS))
             .setValidateAfterInactivity(Timeout.of(validateAfterInactivity, TimeUnit.MILLISECONDS))
             .build()
         );
 
-        cm.setSocketConfigResolver((route) -> SocketConfig.custom()
+        cm.setSocketConfigResolver(route -> SocketConfig.custom()
             .setSoTimeout(Timeout.of(readTimeout, TimeUnit.MILLISECONDS))
-            
+
             .build()
         );
 

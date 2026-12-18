@@ -52,7 +52,7 @@ public class IndividualDetails {
 
 
     private List<
-        @Pattern(regexp = "^\\+?(?:[0-9] ?){6,14}[0-9]$",
+        @Pattern(regexp = "^\\+?(?:\\d ?){6,14}\\d$",
         message = ValidationError.HEARING_CHANNEL_PHONE_INVALID)
         @Size(max = 30, message = ValidationError.HEARING_CHANNEL_PHONE_MAX_LENGTH)
             String> hearingChannelPhone;

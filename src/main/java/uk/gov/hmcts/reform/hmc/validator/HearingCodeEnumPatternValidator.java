@@ -11,9 +11,7 @@ public class HearingCodeEnumPatternValidator implements ConstraintValidator<Hear
         Integer number = null;
         try {
             number = Integer.valueOf(value);
-        } catch (NumberFormatException e) {
-            return false;
-        } catch (NullPointerException e) {
+        } catch (NumberFormatException | NullPointerException e) {
             return false;
         }
         return HearingCode.isValidNumber(number);
