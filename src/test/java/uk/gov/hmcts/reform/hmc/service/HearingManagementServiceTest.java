@@ -248,7 +248,8 @@ class HearingManagementServiceTest {
     @Mock
     HmiHearingResponseMapper hmiHearingResponseMapper;
 
-    JsonNode jsonNode = mock(JsonNode.class);
+    @Mock
+    JsonNode jsonNode;
 
     @Mock
     HearingStatusAuditService hearingStatusAuditService;
