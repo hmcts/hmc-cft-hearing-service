@@ -51,7 +51,7 @@ module "postgresql_v15" {
       value = "pg_stat_statements,pg_buffercache,hypopg"
     }
   ]
-  pgsql_version              = "15"
+  pgsql_version              = var.pgsql_version
   product                    = var.product
   name                       = local.db_name
   pgsql_sku                  = var.pgsql_sku
