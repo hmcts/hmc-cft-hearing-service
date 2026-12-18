@@ -72,9 +72,9 @@ variable "pgsql_sku" {
   description = "The PGSql flexible server instance sku"
   default     = "GP_Standard_D2s_v3"
 }
-# trigger
+
 variable "pgsql_version" {
-  description = "The PGSql flexible server instance sku"
+  description = "The PGSql flexible server major version"
   default     = "15"
 }
 
