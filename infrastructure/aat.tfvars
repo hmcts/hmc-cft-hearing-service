@@ -1,7 +1,7 @@
 db_replicas = ["replica01"]
 
 # PG Flexible Server SKU
-pgsql_sku = "GP_Standard_D2s_v3"
+pgsql_sku = "GP_Standard_D2ds_v5"
 
 # PG Flexible Server replica enable for this env (AAT)
 enable_replica = true
