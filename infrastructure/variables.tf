@@ -73,6 +73,11 @@ variable "pgsql_sku" {
   default     = "GP_Standard_D2s_v3"
 }
 
+variable "pgsql_version" {
+  description = "The PGSql flexible server instance sku"
+  default     = "15"
+}
+
 variable "aks_subscription_id" {}
 
 variable "pgsql_storage_mb" {
