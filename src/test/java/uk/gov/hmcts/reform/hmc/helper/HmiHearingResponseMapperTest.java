@@ -419,7 +419,7 @@ class HmiHearingResponseMapperTest {
 
     private static void assertHearingDayDetails(HearingResponseEntity hearingResponseEntity,
                                                 List<HearingSession> hearingSessions) {
-        hearingSessions.stream().forEach(hearingSession -> {
+        hearingSessions.forEach(hearingSession -> {
             assertThat(
                 hearingResponseEntity
                     .getHearingDayDetails().stream()
@@ -433,7 +433,7 @@ class HmiHearingResponseMapperTest {
                 is(true)
             );
         });
-        hearingResponseEntity.getHearingDayDetails().stream()
+        hearingResponseEntity.getHearingDayDetails()
             .forEach(hearingDayDetailsEntity -> {
                 assertThat(hearingDayDetailsEntity.getRoomId(), is("multiDayRoomName"));
                 assertThat(hearingDayDetailsEntity.getVenueId(), is(nullValue()));

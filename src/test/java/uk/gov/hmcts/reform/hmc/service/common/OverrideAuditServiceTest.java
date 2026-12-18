@@ -117,7 +117,7 @@ class OverrideAuditServiceTest {
         HearingStatusAuditEntity entity = hearingStatusCaptor.getValue();
         assertThat(entity.getHearingId()).isEqualTo("1234");
         JsonNode otherInfo = entity.getOtherInfo();
-        assertThat(otherInfo.get("role-assignment-url").asText()).isEqualTo("");
+        assertThat(otherInfo.get("role-assignment-url").asText()).isEmpty();
         assertThat(toLocalDateTime(otherInfo.get("requestTimestamp"))).isCloseToUtcNow(within(1, ChronoUnit.SECONDS));
         assertThat(otherInfo.get("user-id").asText()).isEqualTo("user1234");
     }

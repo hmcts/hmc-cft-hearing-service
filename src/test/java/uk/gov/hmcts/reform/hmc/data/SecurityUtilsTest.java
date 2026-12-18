@@ -65,7 +65,7 @@ class SecurityUtilsTest {
             .header("aHeader", "aHeader")
             .build();
         Collection<? extends GrantedAuthority> authorityCollection = Stream.of("role1", "role2")
-            .map(a -> new SimpleGrantedAuthority(a))
+            .map(SimpleGrantedAuthority::new)
             .collect(Collectors.toCollection(ArrayList::new));
 
         doReturn(jwt).when(authentication).getPrincipal();

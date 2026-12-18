@@ -20,6 +20,7 @@ import uk.gov.hmcts.reform.hmc.exceptions.HearingNotFoundException;
 import uk.gov.hmcts.reform.hmc.exceptions.PartiesNotifiedBadRequestException;
 import uk.gov.hmcts.reform.hmc.exceptions.PartiesNotifiedNotFoundException;
 import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotified;
+import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotifiedResponse;
 import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotifiedResponses;
 import uk.gov.hmcts.reform.hmc.repository.ActualHearingDayRepository;
 import uk.gov.hmcts.reform.hmc.repository.ActualHearingRepository;
@@ -238,10 +239,9 @@ class PartiesNotifiedServiceTest extends PartiesNotifiedCommonGeneration {
                 partiesNotifiedService.getPartiesNotified(hearingId);
             assertFalse(partiesNotifiedResponses.getResponses().isEmpty());
 
-            assertThat(partiesNotifiedResponses.getResponses().size()).isEqualTo(3);
-            assertThat(partiesNotifiedResponses.getResponses().get(0).getRequestVersion()).isEqualTo(2);
-            assertThat(partiesNotifiedResponses.getResponses().get(1).getRequestVersion()).isEqualTo(1);
-            assertThat(partiesNotifiedResponses.getResponses().get(2).getRequestVersion()).isEqualTo(1);
+            assertThat(partiesNotifiedResponses.getResponses())
+                .extracting(PartiesNotifiedResponse::getRequestVersion)
+                .containsExactly(2, 1, 1);
 
             LocalDateTime now = LocalDateTime.now();
             assertThat(now.minusDays(2).toLocalDate()).isEqualTo(partiesNotifiedResponses.getResponses()

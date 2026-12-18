@@ -606,11 +606,10 @@ class HearingActualsMapperTest {
                 "hearing Reason",
                 LocalDate.of(2022, 02, 01)
             );
-        HearingActual hearingActual = TestingUtil.getHearingActual(
+        return TestingUtil.getHearingActual(
             hearingOutcome,
             List.of(actualHearingDay1, actualHearingDay2)
         );
-        return hearingActual;
     }
 
     private ActualHearingDay generateHearingDay2(String partyId) {
@@ -648,7 +647,7 @@ class HearingActualsMapperTest {
             false,
             null
         );
-        ActualHearingDay actualHearingDay2 =
+        return
             TestingUtil.getHearingActualDay(
                 LocalDate.of(2022, 01, 29),
                 LocalDateTime.of(2022, 01, 29, 10, 00),
@@ -662,19 +661,17 @@ class HearingActualsMapperTest {
                 )),
                 List.of(hearingDayParty2, hearingDayParty3, hearingDayParty4)
             );
-        return actualHearingDay2;
     }
 
     private ActualHearingDay generateHearingDay1(List<ActualHearingDayPauseDayTime> hearingDayPauseDayTimes,
                                                  List<ActualHearingDayParties> hearingDayParties) {
-        ActualHearingDay actualHearingDay1 = TestingUtil.getHearingActualDay(
+        return TestingUtil.getHearingActualDay(
             LocalDate.of(2022, 01, 28),
             LocalDateTime.of(2022, 01, 28, 10, 00),
             LocalDateTime.of(2022, 01, 28, 15, 00),
             hearingDayPauseDayTimes,
             hearingDayParties
         );
-        return actualHearingDay1;
     }
 
 }

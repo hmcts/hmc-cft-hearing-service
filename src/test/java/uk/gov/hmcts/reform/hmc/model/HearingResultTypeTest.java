@@ -4,9 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HearingResultTypeTest {
 
@@ -17,8 +15,7 @@ class HearingResultTypeTest {
     @DisplayName("should get result type by label")
     void shouldGetResultTypeByLabel() {
         HearingResultType resultType = hearingResultType.getByLabel("COMPLETED");
-
-        assertThat(resultType, is(HearingResultType.COMPLETED));
+        assertEquals(HearingResultType.COMPLETED, resultType);
     }
 
     @Test
