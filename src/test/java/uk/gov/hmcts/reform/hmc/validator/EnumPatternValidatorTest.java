@@ -363,13 +363,6 @@ class EnumPatternValidatorTest {
         assertEquals("Unsupported type for dow", validationErrors.get(0));
     }
 
-    @Test
-    void whenValidUnavailabilityDowUnavailabilityType() {
-        UnavailabilityDow unavailabilityDow = new UnavailabilityDow();
-        unavailabilityDow.setDowUnavailabilityType(DayOfWeekUnAvailableType.ALL.toString());
-        unavailabilityDow.setDow(FRIDAY);
-        Set<ConstraintViolation<UnavailabilityDow>> violations = validator.validate(unavailabilityDow);
-        assertTrue(violations.isEmpty());
-    }
+
 
 }

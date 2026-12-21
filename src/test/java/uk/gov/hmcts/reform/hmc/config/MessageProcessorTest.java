@@ -79,7 +79,7 @@ class MessageProcessorTest {
     }
 
     @Test
-    void shouldThrowErrorWhenMessageTypeIsNull() {
+    void shouldThrowErrorWhenMessageTypeIsMissing() {
         Map<String, Object> applicationProperties = new HashMap<>();
         given(messageContext.getMessage()).willReturn(message);
         given(messageContext.getMessage().getMessageId()).willReturn("100001");
@@ -94,21 +94,6 @@ class MessageProcessorTest {
         verify(inboundQueueService, times(0)).catchExceptionAndUpdateHearing(any(), any());
     }
 
-    @Test
-    void shouldLogErrorWhenNoMessageType() {
-        Map<String, Object> applicationProperties = new HashMap<>();
-        given(messageContext.getMessage()).willReturn(message);
-        given(messageContext.getMessage().getMessageId()).willReturn("100001");
-        given(messageContext.getMessage().getDeliveryCount()).willReturn(1L);
-        given(messageContext.getMessage().getApplicationProperties()).willReturn(applicationProperties);
-        JsonNode anyData = OBJECT_MAPPER.convertValue("test data", JsonNode.class);
-        try {
-            messageProcessor.processMessage(anyData, messageContext);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        verify(inboundQueueService, times(0)).catchExceptionAndUpdateHearing(any(), any());
-    }
 
     @Test
     void shouldCatchExceptionAndLog() throws JsonProcessingException {

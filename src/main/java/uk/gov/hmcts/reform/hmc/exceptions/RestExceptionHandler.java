@@ -105,7 +105,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException.class)
     protected ResponseEntity<Object> handleConstraintViolationException(Exception ex) {
-        log.debug(BAD_REQUEST_EXCEPTION + ":{}", ex.getLocalizedMessage());
+        log.debug("ConstraintViolationException:{}", ex.getLocalizedMessage());
         return toResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
@@ -117,7 +117,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(LinkedHearingNotValidForUnlinkingException.class)
     protected ResponseEntity<Object> handleLinkedHearingNotValidForUnlinkingException(Exception ex) {
-        log.debug(BAD_REQUEST_EXCEPTION + ":{}", ex.getLocalizedMessage());
+        log.debug("LinkedHearingNotValidForUnlinkingException:{}", ex.getLocalizedMessage());
         return toResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
