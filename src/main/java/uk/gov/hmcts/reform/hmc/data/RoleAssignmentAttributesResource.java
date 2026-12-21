@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.util.Optional;
 
 @Builder
@@ -30,8 +29,7 @@ import java.util.Optional;
  * then value of Optional<String> jurisdiction = "XYZ"
  *
  */
-public class RoleAssignmentAttributesResource implements Serializable {
-    private static final long serialVersionUID = -7106266789404292869L;
+public class RoleAssignmentAttributesResource  {
 
     Optional<String> jurisdiction;
     Optional<String> caseType;

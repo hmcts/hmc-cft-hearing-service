@@ -25,27 +25,27 @@ class HearingPartyEntityTest {
     }
 
     @Test
-    void testClone() throws CloneNotSupportedException {
+    void testCopyForNewRequest() {
         HearingPartyEntity hearingPartyEntity = TestingUtil.hearingPartyEntityInd();
-        HearingPartyEntity cloned = (HearingPartyEntity) hearingPartyEntity.clone();
-        assertEquals(2, cloned.getPartyRelationshipDetailsEntity().size());
-        assertEquals("A", cloned.getPartyRelationshipDetailsEntity().get(0).getRelationshipType());
-        assertEquals("P1", cloned.getPartyRelationshipDetailsEntity().get(0)
+        HearingPartyEntity copy = hearingPartyEntity.copyForNewRequest();
+        assertEquals(2, copy.getPartyRelationshipDetailsEntity().size());
+        assertEquals("A", copy.getPartyRelationshipDetailsEntity().get(0).getRelationshipType());
+        assertEquals("P1", copy.getPartyRelationshipDetailsEntity().get(0)
             .getTargetTechParty().getPartyReference());
-        assertEquals("B", cloned.getPartyRelationshipDetailsEntity().get(1).getRelationshipType());
-        assertEquals("P2", cloned.getPartyRelationshipDetailsEntity().get(1)
+        assertEquals("B", copy.getPartyRelationshipDetailsEntity().get(1).getRelationshipType());
+        assertEquals("P2", copy.getPartyRelationshipDetailsEntity().get(1)
             .getTargetTechParty().getPartyReference());
 
     }
 
     @Test
-    void testCloneForReasonableAdjustmentsAndContactDetails() throws CloneNotSupportedException {
+    void testCopyForReasonableAdjustmentsAndContactDetails()  {
         HearingPartyEntity hearingPartyEntity = TestingUtil.hearingPartyEntityForClone();
-        HearingPartyEntity cloned = (HearingPartyEntity) hearingPartyEntity.clone();
-        assertEquals(1, cloned.getReasonableAdjustmentsEntity().size());
-        assertEquals("A", cloned.getPartyRelationshipDetailsEntity().get(0).getRelationshipType());
-        assertEquals(1, cloned.getContactDetailsEntity().size());
-        assertEquals("email", cloned.getContactDetailsEntity().get(0).getContactType());
-        assertEquals("hearing.channel@email.com", cloned.getContactDetailsEntity().get(0).getContactDetails());
+        HearingPartyEntity copy = hearingPartyEntity.copyForNewRequest();
+        assertEquals(1, copy.getReasonableAdjustmentsEntity().size());
+        assertEquals("A", copy.getPartyRelationshipDetailsEntity().get(0).getRelationshipType());
+        assertEquals(1, copy.getContactDetailsEntity().size());
+        assertEquals("email", copy.getContactDetailsEntity().get(0).getContactType());
+        assertEquals("hearing.channel@email.com", copy.getContactDetailsEntity().get(0).getContactDetails());
     }
 }

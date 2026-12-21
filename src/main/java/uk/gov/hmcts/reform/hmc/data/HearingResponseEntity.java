@@ -23,7 +23,6 @@ import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -36,14 +35,12 @@ import java.util.Optional;
 @SecondaryTable(name = "hearing",
     pkJoinColumns = {
         @PrimaryKeyJoinColumn(name = "hearing_id")})
-public class HearingResponseEntity extends BaseEntity implements Serializable {
-
-    private static final long serialVersionUID = -3354306831150920356L;
+public class HearingResponseEntity extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "hearing_response_id_seq_generator")
-    @SequenceGenerator(name = "hearing_response_id_seq_generator", 
+    @SequenceGenerator(name = "hearing_response_id_seq_generator",
         sequenceName = "hearing_response_id_seq", allocationSize = 1)
     @Column(name = "hearing_response_id")
     private Long hearingResponseId;

@@ -37,7 +37,7 @@ public class JwtGrantedAuthoritiesConverter implements Converter<Jwt, Collection
             UserInfo userInfo = idamComponent.getUserInfo(jwt.getTokenValue());
             if (userInfo != null) {
                 log.info(
-                    "JwtGrantedAuthoritiesConverter retrieved user info from idamRepository. User Id={}. Roles={}.",
+                    "JwtGrantedAuthoritiesConverter retrieved user info from idamComponent. User Id={}. Roles={}.",
                     userInfo.getUid(), userInfo.getRoles()
                 );
                 authorities = extractAuthorityFromClaims(userInfo.getRoles());

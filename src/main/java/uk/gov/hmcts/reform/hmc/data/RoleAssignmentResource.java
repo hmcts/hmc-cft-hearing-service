@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.time.Instant;
 import java.util.List;
 
@@ -16,8 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class RoleAssignmentResource implements Serializable {
-    private static final long serialVersionUID = -6558703031023866825L;
+public class RoleAssignmentResource {
 
     private String id;
     private String actorIdType;

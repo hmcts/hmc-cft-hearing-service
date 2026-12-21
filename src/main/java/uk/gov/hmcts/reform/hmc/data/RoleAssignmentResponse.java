@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.util.List;
 
 
@@ -14,8 +13,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RoleAssignmentResponse implements Serializable {
-    private static final long serialVersionUID = -3552426127042849422L;
+public class RoleAssignmentResponse {
 
     @JsonProperty("roleAssignmentResponse")
     private List<RoleAssignmentResource> roleAssignmentResources;

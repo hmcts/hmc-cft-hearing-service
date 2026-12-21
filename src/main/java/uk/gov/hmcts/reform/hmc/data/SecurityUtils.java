@@ -50,7 +50,7 @@ public class SecurityUtils {
     public UserInfo getUserInfo() {
         UserInfo userInfo = idamComponent.getUserInfo(getUserToken());
         if (userInfo != null) {
-            log.info("SecurityUtils retrieved user info from idamRepository. User Id={}. Roles={}.",
+            log.info("SecurityUtils retrieved user info from idamComponent. User Id={}. Roles={}.",
                      userInfo.getUid(),
                      userInfo.getRoles());
         }
@@ -59,7 +59,7 @@ public class SecurityUtils {
 
     public String getUserId() {
         UserInfo userInfo = getUserInfo();
-        return (userInfo != null ? getUserInfo().getUid() : null);
+        return (userInfo != null ? userInfo.getUid() : null);
     }
 
     public String getUserToken() {
