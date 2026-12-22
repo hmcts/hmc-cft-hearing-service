@@ -15,9 +15,7 @@ public enum DeleteHearingStatus {
 
     public static boolean isValidHearingActuals(DeleteHearingStatus deleteHearingStatus) {
         switch (deleteHearingStatus) {
-            case LISTED:
-            case UPDATE_REQUESTED:
-            case UPDATE_SUBMITTED:
+            case LISTED, UPDATE_REQUESTED, UPDATE_SUBMITTED:
                 return true;
             default:
                 return false;
