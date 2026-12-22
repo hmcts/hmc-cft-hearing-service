@@ -80,7 +80,7 @@ class LinkHearingGroupControllerTest {
     private static final String CLIENT_S2S_TOKEN = "xui_webapp";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         objectMapperService = new DefaultObjectMapperService(objectMapper);
         doReturn("xui_webapp").when(securityUtils)

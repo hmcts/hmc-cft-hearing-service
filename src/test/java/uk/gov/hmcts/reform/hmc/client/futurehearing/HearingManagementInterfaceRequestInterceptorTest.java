@@ -32,7 +32,7 @@ class HearingManagementInterfaceRequestInterceptorTest {
     private RequestTemplate template;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         template = new RequestTemplate();
         template.header(AUTHORIZATION, TEST_TOKEN);

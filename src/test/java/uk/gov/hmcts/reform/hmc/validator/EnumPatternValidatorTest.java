@@ -54,7 +54,7 @@ class EnumPatternValidatorTest {
     private ConstraintValidatorContext constraintValidatorContext;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();

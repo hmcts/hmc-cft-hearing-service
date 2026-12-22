@@ -57,7 +57,7 @@ class HearingStatusAuditServiceImplTest {
     final String clientS2SToken = "Test Service";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hearingStatusAuditService =
             new HearingStatusAuditServiceImpl(hearingStatusAuditRepository);

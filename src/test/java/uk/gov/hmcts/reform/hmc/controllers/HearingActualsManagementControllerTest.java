@@ -39,7 +39,7 @@ public class HearingActualsManagementControllerTest {
     SecurityUtils securityUtils;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         controller = new HearingActualsManagementController(hearingActualsService, accessControlService, securityUtils);
         doReturn("xui_webapp").when(securityUtils).getServiceNameFromS2SToken(any());
     }

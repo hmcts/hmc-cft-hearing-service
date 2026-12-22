@@ -42,7 +42,7 @@ public class UnNotifiedHearingServiceTest {
     List<String> hearingStatus  = List.of("LISTED");
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         unNotifiedHearingService =
             new UnNotifiedHearingServiceImpl(caseHearingRequestRepository,

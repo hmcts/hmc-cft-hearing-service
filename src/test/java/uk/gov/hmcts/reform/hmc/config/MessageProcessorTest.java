@@ -46,7 +46,7 @@ class MessageProcessorTest {
     private InboundQueueServiceImpl inboundQueueService;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         messageProcessor = new MessageProcessor(OBJECT_MAPPER, inboundQueueService);
     }

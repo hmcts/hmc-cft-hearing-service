@@ -65,7 +65,7 @@ class HearingActualsControllerTest {
     private UrlManager urlManager;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 

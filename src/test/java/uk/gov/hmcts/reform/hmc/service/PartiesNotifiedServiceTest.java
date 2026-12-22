@@ -75,7 +75,7 @@ class PartiesNotifiedServiceTest extends PartiesNotifiedCommonGeneration {
     private static final String CLIENT_S2S_TOKEN = "s2s_token";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hearingIdValidator = new HearingIdValidator(hearingRepository,
                 actualHearingRepository, actualHearingDayRepository);

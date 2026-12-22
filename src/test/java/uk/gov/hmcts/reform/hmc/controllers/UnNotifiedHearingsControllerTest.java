@@ -56,7 +56,7 @@ class UnNotifiedHearingsControllerTest {
     List<String> hearingStatus  = List.of("LISTED");
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 

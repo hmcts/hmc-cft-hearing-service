@@ -82,7 +82,7 @@ class PartiesNotifiedControllerTest extends PartiesNotifiedCommonGeneration {
     SecurityUtils securityUtils;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         doReturn("xui_webapp").when(securityUtils).getServiceNameFromS2SToken(any());
     }
