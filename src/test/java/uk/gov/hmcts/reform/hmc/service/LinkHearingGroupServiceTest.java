@@ -1476,7 +1476,6 @@ class LinkHearingGroupServiceTest {
                 .willReturn(true);
             given(hearingRepository.existsById(HEARING_ID2))
                 .willReturn(true);
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             doNothing().when(futureHearingRepository).deleteLinkedHearingGroup(REQUEST_ID);
             service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN);
 
@@ -1578,7 +1577,6 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(any())).thenReturn(groupDetails);
             given(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID))
                 .willReturn(List.of(hearing1, hearing2));
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             Exception exception = assertThrows(BadRequestException.class, () ->
                 service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN));
             assertEquals(
@@ -1613,7 +1611,6 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(any())).thenReturn(groupDetails);
             given(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID))
                 .willReturn(List.of(hearing));
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             Exception exception = assertThrows(BadRequestException.class, () ->
                 service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN));
             assertEquals(
@@ -1647,7 +1644,6 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(any())).thenReturn(groupDetails);
             given(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID))
                 .willReturn(List.of(hearing));
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             Exception exception = assertThrows(BadRequestException.class, () ->
                 service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN));
             assertEquals(
@@ -1701,7 +1697,6 @@ class LinkHearingGroupServiceTest {
                 .willReturn(true);
             given(hearingRepository.existsById(HEARING_ID2))
                 .willReturn(true);
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             doNothing().when(futureHearingRepository).deleteLinkedHearingGroup(REQUEST_ID);
             service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN);
 
@@ -1742,7 +1737,6 @@ class LinkHearingGroupServiceTest {
                 .willReturn(List.of(hearing));
             given(hearingRepository.existsById(HEARING_ID1))
                 .willReturn(true);
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             doNothing().when(futureHearingRepository).deleteLinkedHearingGroup(REQUEST_ID);
             service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN);
 
@@ -1779,7 +1773,6 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(any())).thenReturn(groupDetails);
             given(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID))
                 .willReturn(List.of(hearing));
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             listAssistThrows4xxError();
             Exception exception = assertThrows(BadRequestException.class, () ->
                 service.deleteLinkedHearingGroup(REQUEST_ID, CLIENT_S2S_TOKEN));
@@ -1818,7 +1811,6 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(any())).thenReturn(groupDetails);
             given(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID))
                 .willReturn(List.of(hearing));
-            given(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).willReturn(Optional.of(groupDetails));
             final HearingManagementInterfaceResponse response = getHearingResponseFromListAssist(
                 500, "006 List Assist failed to respond");
             listAssistThrows5xxError();
@@ -1865,7 +1857,7 @@ class LinkHearingGroupServiceTest {
             when(linkedGroupDetailsRepository
                      .getLinkedGroupDetailsByRequestId(REQUEST_ID)).thenReturn(linkedGroupDetails);
             when(hearingRepository.findByLinkedGroupId(HEARING_GROUP_ID)).thenReturn(linkedGroupHearings);
-            when(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).thenReturn(Optional.of(linkedGroupDetails));
+            //when(linkedGroupDetailsRepository.findById(HEARING_GROUP_ID)).thenReturn(Optional.of(linkedGroupDetails));
             when(linkedGroupDetailsAuditMapper.modelToEntity(linkedGroupDetails)).thenReturn(linkedGroupDetailsAudit);
             when(linkedHearingDetailsAuditMapper.modelToEntity(hearing, linkedGroupDetails))
                 .thenReturn(linkedHearingDetailsAudit);
@@ -1876,7 +1868,6 @@ class LinkHearingGroupServiceTest {
             verify(linkedGroupDetailsRepository).isFoundForRequestId(REQUEST_ID);
             verify(linkedGroupDetailsRepository).getLinkedGroupDetailsByRequestId(REQUEST_ID);
             verify(hearingRepository).findByLinkedGroupId(HEARING_GROUP_ID);
-            verify(linkedGroupDetailsRepository).findById(HEARING_GROUP_ID);
             verify(linkedHearingStatusAuditService).saveLinkedHearingAuditTriageDetails(CLIENT_S2S_TOKEN,
                                                                                         linkedGroupDetails,
                                                                                         DELETE_LINKED_HEARING_REQUEST,

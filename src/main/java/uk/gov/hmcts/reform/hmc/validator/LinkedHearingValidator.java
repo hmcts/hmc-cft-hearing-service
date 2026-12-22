@@ -281,12 +281,12 @@ public class LinkedHearingValidator {
         return Collections.frequency(list, value);
     }
 
-    public Long validateHearingGroup(String requestId) {
-        Long linkedGroupId = validateRequestIdForDelete(requestId, INVALID_LINKED_GROUP_REQUEST_ID_DETAILS);
-        LinkedGroupDetails linkedGroupDetailsOptional = linkedGroupDetailsRepository
-            .getLinkedGroupDetailsByRequestId(requestId);
-        validateHearingGroupStatus(linkedGroupDetailsOptional);
-        return linkedGroupId;
+    public LinkedGroupDetails validateHearingGroup(String requestId) {
+        validateRequestIdForDelete(requestId, INVALID_LINKED_GROUP_REQUEST_ID_DETAILS);
+        LinkedGroupDetails linkedGroupDetails =
+            linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(requestId);
+        validateHearingGroupStatus(linkedGroupDetails);
+        return linkedGroupDetails;
     }
 
     public final Long validateRequestIdForDelete(String requestId, String errorMessage) {
