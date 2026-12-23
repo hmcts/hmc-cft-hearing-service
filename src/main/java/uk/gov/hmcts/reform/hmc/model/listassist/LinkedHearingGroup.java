@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.hmc.model.listassist;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -7,5 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LinkedHearingGroup {
 
-    private HearingGroup linkedHearingGroup;
+    @JsonProperty("linkedHearingGroup")
+    private HearingGroup hearingGroup;
 }

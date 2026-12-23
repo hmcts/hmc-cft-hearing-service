@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 @Slf4j
@@ -106,7 +105,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException.class)
     protected ResponseEntity<Object> handleConstraintViolationException(Exception ex) {
-        log.debug(BAD_REQUEST_EXCEPTION + ":{}", ex.getLocalizedMessage());
+        log.debug("ConstraintViolationException:{}", ex.getLocalizedMessage());
         return toResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
@@ -118,7 +117,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(LinkedHearingNotValidForUnlinkingException.class)
     protected ResponseEntity<Object> handleLinkedHearingNotValidForUnlinkingException(Exception ex) {
-        log.debug(BAD_REQUEST_EXCEPTION + ":{}", ex.getLocalizedMessage());
+        log.debug("LinkedHearingNotValidForUnlinkingException:{}", ex.getLocalizedMessage());
         return toResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
@@ -135,7 +134,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<Object> toResponseEntity(HttpStatus status, String... errors) {
-        List<String> errorList = Arrays.stream(errors).filter(Objects::nonNull).collect(Collectors.toList());
+        List<String> errorList = Arrays.stream(errors).filter(Objects::nonNull).toList();
         var apiError = new ApiError(status, errorList);
         return new ResponseEntity<>(apiError, new HttpHeaders(), apiError.getStatus());
     }

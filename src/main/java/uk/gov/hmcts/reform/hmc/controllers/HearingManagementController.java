@@ -227,7 +227,7 @@ public class HearingManagementController {
                                                                                           caseTypeId);
         for (DataStoreCaseDetails caseDetails : cases) {
             GetHearingsResponse hearingsResponse = getHearingsResponse(caseDetails.getId(), status, caseDetails);
-            if (hearingsResponse.getCaseHearings().size() != 0) {
+            if (!hearingsResponse.getCaseHearings().isEmpty()) {
                 hearingsResponseList.add(hearingsResponse);
             }
         }

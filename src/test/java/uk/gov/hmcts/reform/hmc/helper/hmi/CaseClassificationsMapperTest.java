@@ -10,9 +10,8 @@ import uk.gov.hmcts.reform.hmc.model.hmi.CaseClassification;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 class CaseClassificationsMapperTest {
 
@@ -208,7 +207,7 @@ class CaseClassificationsMapperTest {
         try {
             caseClassificationsMapper.getCaseClassifications(caseDetails);
         } catch (Exception exception) {
-            assertThat(exception.getMessage(), is(CaseClassificationsMapper.CASE_TYPE_CASE_SUBTYPE_ERROR));
+            assertEquals(CaseClassificationsMapper.CASE_TYPE_CASE_SUBTYPE_ERROR, exception.getMessage());
         }
     }
 
@@ -235,7 +234,7 @@ class CaseClassificationsMapperTest {
         try {
             caseClassificationsMapper.getCaseClassifications(caseDetails);
         } catch (Exception exception) {
-            assertThat(exception.getMessage(), is(CaseClassificationsMapper.CATEGORY_PARENT_NOT_EXPECTED_ERROR));
+            assertEquals(CaseClassificationsMapper.CATEGORY_PARENT_NOT_EXPECTED_ERROR, exception.getMessage());
         }
     }
 
@@ -265,7 +264,7 @@ class CaseClassificationsMapperTest {
         try {
             caseClassificationsMapper.getCaseClassifications(caseDetails);
         } catch (Exception exception) {
-            assertThat(exception.getMessage(), is(CaseClassificationsMapper.CASE_TYPE_CASE_SUBTYPE_ERROR));
+            assertEquals(CaseClassificationsMapper.CASE_TYPE_CASE_SUBTYPE_ERROR, exception.getMessage());
         }
     }
 
@@ -281,7 +280,7 @@ class CaseClassificationsMapperTest {
         try {
             caseClassificationsMapper.getCaseClassifications(caseDetails);
         } catch (Exception exception) {
-            assertThat(exception.getMessage(), is(CaseClassificationsMapper.CASE_TYPE_ERROR));
+            assertEquals(CaseClassificationsMapper.CASE_TYPE_ERROR, exception.getMessage());
         }
     }
 
@@ -296,7 +295,7 @@ class CaseClassificationsMapperTest {
         try {
             caseClassificationsMapper.getCaseClassifications(caseDetails);
         } catch (Exception exception) {
-            assertThat(exception.getMessage(), is(CaseClassificationsMapper.CASE_SUBTYPE_ERROR));
+            assertEquals(CaseClassificationsMapper.CASE_SUBTYPE_ERROR, exception.getMessage());
         }
     }
 }

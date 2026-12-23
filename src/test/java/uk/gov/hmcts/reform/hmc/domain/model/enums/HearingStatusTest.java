@@ -31,7 +31,7 @@ public class HearingStatusTest {
     }
 
     @Test
-    void testShouldUpdateLastGoodStatus() {
+    void testShouldUpdateLastGoodStatusFromNull() {
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.AWAITING_LISTING));
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.UPDATE_SUBMITTED));
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.CANCELLATION_SUBMITTED));
@@ -42,6 +42,10 @@ public class HearingStatusTest {
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.HEARING_REQUESTED));
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.UPDATE_REQUESTED));
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(null, HearingStatus.EXCEPTION));
+    }
+
+    @Test
+    void testShouldUpdateLastGoodStatusFromAwaitingListing() {
 
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.AWAITING_LISTING, HearingStatus.CANCELLED));
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.AWAITING_LISTING, HearingStatus.COMPLETED));
@@ -53,6 +57,10 @@ public class HearingStatusTest {
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.AWAITING_LISTING,
                                                                 HearingStatus.EXCEPTION));
 
+    }
+
+    @Test
+    void testShouldUpdateLastGoodStatusFromUpdateSubmitted() {
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.UPDATE_SUBMITTED, HearingStatus.CANCELLED));
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.UPDATE_SUBMITTED, HearingStatus.COMPLETED));
         assertTrue(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.UPDATE_SUBMITTED, HearingStatus.LISTED));
@@ -63,6 +71,10 @@ public class HearingStatusTest {
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.UPDATE_SUBMITTED,
                                                                 HearingStatus.EXCEPTION));
 
+    }
+
+    @Test
+    void testShouldUpdateLastGoodStatusFromMisc() {
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.COMPLETED,
                                                                 HearingStatus.CANCELLED));
         assertFalse(HearingStatus.shouldUpdateLastGoodStatus(HearingStatus.ADJOURNED,

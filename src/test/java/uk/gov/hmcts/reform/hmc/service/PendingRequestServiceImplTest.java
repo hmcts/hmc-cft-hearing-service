@@ -32,7 +32,7 @@ class PendingRequestServiceImplTest {
     private PendingRequestRepository pendingRequestRepository;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
     }
 

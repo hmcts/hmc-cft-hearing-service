@@ -9,14 +9,14 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-import uk.gov.hmcts.reform.hmc.security.idam.IdamRepository;
+import uk.gov.hmcts.reform.hmc.security.idam.IdamComponent;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.Collection;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class JwtGrantedAuthoritiesConverterTest {
 
     @Mock
-    private IdamRepository idamRepository;
+    private IdamComponent idamComponent;
 
     @InjectMocks
     private JwtGrantedAuthoritiesConverter converter;
@@ -73,7 +73,7 @@ class JwtGrantedAuthoritiesConverterTest {
         when(jwt.getTokenValue()).thenReturn("access_token");
         UserInfo userInfo = mock(UserInfo.class);
         when(userInfo.getRoles()).thenReturn(List.of());
-        when(idamRepository.getUserInfo(anyString())).thenReturn(userInfo);
+        when(idamComponent.getUserInfo(anyString())).thenReturn(userInfo);
         Collection<GrantedAuthority> authorities = converter.convert(jwt);
         assertNotNull(authorities);
         assertEquals(0, authorities.size());
@@ -88,7 +88,7 @@ class JwtGrantedAuthoritiesConverterTest {
         when(jwt.getTokenValue()).thenReturn("access_token");
         UserInfo userInfo = mock(UserInfo.class);
         when(userInfo.getRoles()).thenReturn(List.of("citizen"));
-        when(idamRepository.getUserInfo(anyString())).thenReturn(userInfo);
+        when(idamComponent.getUserInfo(anyString())).thenReturn(userInfo);
         Collection<GrantedAuthority> authorities = converter.convert(jwt);
         assertNotNull(authorities);
         assertEquals(1, authorities.size());

@@ -21,15 +21,15 @@ public class PartyDetailMapper {
 
     private final HearingPartyMapper hearingPartyMapper;
 
-    private OrganisationDetailMapper organisationDetailMapper;
+    private final OrganisationDetailMapper organisationDetailMapper;
 
-    private UnAvailabilityDetailMapper unAvailabilityDetailMapper;
+    private final UnAvailabilityDetailMapper unAvailabilityDetailMapper;
 
-    private IndividualDetailMapper individualDetailMapper;
+    private final IndividualDetailMapper individualDetailMapper;
 
-    private ContactDetailMapper contactDetailMapper;
+    private final ContactDetailMapper contactDetailMapper;
 
-    private ReasonableAdjustmentMapper reasonableAdjustmentMapper;
+    private final ReasonableAdjustmentMapper reasonableAdjustmentMapper;
 
     @Autowired
     public PartyDetailMapper(HearingPartyMapper hearingPartyMapper,

@@ -42,7 +42,7 @@ public class UnNotifiedHearingServiceTest {
     List<String> hearingStatus  = List.of("LISTED");
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         unNotifiedHearingService =
             new UnNotifiedHearingServiceImpl(caseHearingRequestRepository,
@@ -94,8 +94,8 @@ public class UnNotifiedHearingServiceTest {
             List<String> expectedHearingIds = Arrays.asList("2000000207","2000000206", "2000000205");
             UnNotifiedHearingsResponse response = unNotifiedHearingService
                 .getUnNotifiedHearings("TEST", dateTime, dateTime, hearingStatus);
-            assertThat(3).isEqualTo(response.getHearingIds().size());
-            assertThat(3L).isEqualTo(response.getTotalFound());
+            assertThat(response.getHearingIds().size()).isEqualTo(3);
+            assertThat(response.getTotalFound()).isEqualTo(3L);
             assertThat(response.getHearingIds()).containsExactlyInAnyOrderElementsOf(expectedHearingIds);
         }
 
@@ -110,8 +110,8 @@ public class UnNotifiedHearingServiceTest {
             List<String> expectedHearingIds = Arrays.asList("2000000207","2000000206", "2000000205");
             UnNotifiedHearingsResponse response = unNotifiedHearingService
                 .getUnNotifiedHearings("TEST", dateTime, null, null);
-            assertThat(3).isEqualTo(response.getHearingIds().size());
-            assertThat(3L).isEqualTo(response.getTotalFound());
+            assertThat(response.getHearingIds().size()).isEqualTo(3);
+            assertThat(response.getTotalFound()).isEqualTo(3L);
             assertThat(response.getHearingIds()).containsExactlyInAnyOrderElementsOf(expectedHearingIds);
         }
 
@@ -147,20 +147,20 @@ public class UnNotifiedHearingServiceTest {
         @Test
         void testWhenHearingStatusHasExceptionOnly() {
             LocalDateTime dateTime = LocalDateTime.now();
-            List<String> hearingStatus  = List.of("Exception");
+            List<String> hearingStatuses  = List.of("Exception");
             Exception exception = assertThrows(BadRequestException.class, () ->
                 unNotifiedHearingService.getUnNotifiedHearings(SERVICE_CODE_ABA1, dateTime, dateTime,
-                                                               hearingStatus));
+                                                               hearingStatuses));
             assertEquals(HEARING_STATUS_EXCEPTION, exception.getMessage());
         }
 
         @Test
         void testWhenHearingStatusHasExceptionAsOneParam() {
             LocalDateTime dateTime = LocalDateTime.now();
-            List<String> hearingStatus  = List.of("Listed","Exception");
+            List<String> hearingStatuses  = List.of("Listed","Exception");
             Exception exception = assertThrows(BadRequestException.class, () ->
                 unNotifiedHearingService.getUnNotifiedHearings(SERVICE_CODE_ABA1, dateTime, dateTime,
-                                                               hearingStatus));
+                                                               hearingStatuses));
             assertEquals(HEARING_STATUS_EXCEPTION, exception.getMessage());
         }
 

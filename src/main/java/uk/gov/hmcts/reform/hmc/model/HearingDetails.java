@@ -90,7 +90,7 @@ public class HearingDetails {
 
     @JsonIgnore
     public boolean isMultiDayHearing() {
-        return getDuration() != null ? getDuration() > DURATION_OF_DAY : false;
+        return getDuration() != null && getDuration() > DURATION_OF_DAY;
     }
 
     @JsonProperty("isAPanelFlag")

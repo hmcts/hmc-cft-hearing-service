@@ -20,6 +20,7 @@ import uk.gov.hmcts.reform.hmc.exceptions.HearingNotFoundException;
 import uk.gov.hmcts.reform.hmc.exceptions.PartiesNotifiedBadRequestException;
 import uk.gov.hmcts.reform.hmc.exceptions.PartiesNotifiedNotFoundException;
 import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotified;
+import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotifiedResponse;
 import uk.gov.hmcts.reform.hmc.model.partiesnotified.PartiesNotifiedResponses;
 import uk.gov.hmcts.reform.hmc.repository.ActualHearingDayRepository;
 import uk.gov.hmcts.reform.hmc.repository.ActualHearingRepository;
@@ -74,7 +75,7 @@ class PartiesNotifiedServiceTest extends PartiesNotifiedCommonGeneration {
     private static final String CLIENT_S2S_TOKEN = "s2s_token";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hearingIdValidator = new HearingIdValidator(hearingRepository,
                 actualHearingRepository, actualHearingDayRepository);
@@ -237,10 +238,11 @@ class PartiesNotifiedServiceTest extends PartiesNotifiedCommonGeneration {
             PartiesNotifiedResponses partiesNotifiedResponses =
                 partiesNotifiedService.getPartiesNotified(hearingId);
             assertFalse(partiesNotifiedResponses.getResponses().isEmpty());
-            assertThat(3).isEqualTo(partiesNotifiedResponses.getResponses().size());
-            assertThat(2).isEqualTo(partiesNotifiedResponses.getResponses().get(0).getRequestVersion());
-            assertThat(1).isEqualTo(partiesNotifiedResponses.getResponses().get(1).getRequestVersion());
-            assertThat(1).isEqualTo(partiesNotifiedResponses.getResponses().get(2).getRequestVersion());
+
+            assertThat(partiesNotifiedResponses.getResponses())
+                .extracting(PartiesNotifiedResponse::getRequestVersion)
+                .containsExactly(2, 1, 1);
+
             LocalDateTime now = LocalDateTime.now();
             assertThat(now.minusDays(2).toLocalDate()).isEqualTo(partiesNotifiedResponses.getResponses()
                                                   .get(0).getResponseReceivedDateTime().toLocalDate());

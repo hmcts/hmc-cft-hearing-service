@@ -32,7 +32,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static java.lang.String.format;
 import static java.util.stream.Collectors.groupingBy;
@@ -282,12 +281,12 @@ public class LinkedHearingValidator {
         return Collections.frequency(list, value);
     }
 
-    public Long validateHearingGroup(String requestId) {
-        Long linkedGroupId = validateRequestIdForDelete(requestId, INVALID_LINKED_GROUP_REQUEST_ID_DETAILS);
-        LinkedGroupDetails linkedGroupDetailsOptional = linkedGroupDetailsRepository
-            .getLinkedGroupDetailsByRequestId(requestId);
-        validateHearingGroupStatus(linkedGroupDetailsOptional);
-        return linkedGroupId;
+    public LinkedGroupDetails validateHearingGroup(String requestId) {
+        validateRequestIdForDelete(requestId, INVALID_LINKED_GROUP_REQUEST_ID_DETAILS);
+        LinkedGroupDetails linkedGroupDetails =
+            linkedGroupDetailsRepository.getLinkedGroupDetailsByRequestId(requestId);
+        validateHearingGroupStatus(linkedGroupDetails);
+        return linkedGroupDetails;
     }
 
     public final Long validateRequestIdForDelete(String requestId, String errorMessage) {
@@ -318,7 +317,7 @@ public class LinkedHearingValidator {
     public void validateUnlinkingHearingsStatus(List<HearingEntity> hearings) {
         List<HearingEntity> unlinkInvalidStatusHearings = hearings.stream()
                 .filter(h -> !DeleteHearingStatus.isValid(h.getStatus()))
-                .collect(Collectors.toList());
+                .toList();
 
         if (!unlinkInvalidStatusHearings.isEmpty()) {
             throw new BadRequestException(

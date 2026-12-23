@@ -17,18 +17,24 @@ class CaseDetailsTest {
     @Test
     void givenTwoJsonFormatsForCaseIdWhenDeserialisedThenCaseDetailsObjectsCreated() throws Exception {
 
-        DataStoreCaseDetails caseDetails = objectMapper.readValue("{\n"
-                                                                      + "  \"id\": \"12345\",\n"
-                                                                      + "  \"jurisdiction\": \"CMC\"\n"
-                                                                      + "}", DataStoreCaseDetails.class);
+        DataStoreCaseDetails caseDetails = objectMapper.readValue("""
+            {
+            "id": "12345",
+            "jurisdiction": "CMC"
+            }
+            """, DataStoreCaseDetails.class);
+
+
 
         assertEquals("12345", caseDetails.getId());
         assertEquals("CMC", caseDetails.getJurisdiction());
 
-        caseDetails = objectMapper.readValue("{\n"
-                                                 + "  \"reference\": \"12345\",\n"
-                                                 + "  \"jurisdiction\": \"CMC\"\n"
-                                                 + "}", DataStoreCaseDetails.class);
+        caseDetails = objectMapper.readValue("""
+            {
+            "reference": "12345",
+            "jurisdiction": "CMC"
+            }
+            """, DataStoreCaseDetails.class);
 
         assertEquals("12345", caseDetails.getId());
         assertEquals("CMC", caseDetails.getJurisdiction());

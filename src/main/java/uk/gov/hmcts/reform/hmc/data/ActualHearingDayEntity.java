@@ -17,7 +17,6 @@ import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,14 +25,12 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Data
-public class ActualHearingDayEntity extends BaseEntity implements Serializable {
-
-    private static final long serialVersionUID = 7977056936948346510L;
+public class ActualHearingDayEntity extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "actual_hearing_day_id_seq_generator")
-    @SequenceGenerator(name = "actual_hearing_day_id_seq_generator", 
+    @SequenceGenerator(name = "actual_hearing_day_id_seq_generator",
         sequenceName = "actual_hearing_day_id_seq", allocationSize = 1)
     @Column(name = "actual_hearing_day_id")
     private Long actualHearingDayId;

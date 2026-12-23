@@ -4,11 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.hmc.config.UrlManager;
 import uk.gov.hmcts.reform.hmc.data.HearingStatusAuditEntity;
@@ -42,9 +40,7 @@ public class OverrideAuditService {
     private final UrlManager roleAssignmentUrlManager;
     private final UrlManager dataStoreUrlManager;
 
-    // To overcome circular dependency issue
-    @Lazy @Autowired @Setter
-    private SecurityUtils securityUtils;
+    private final ObjectProvider<SecurityUtils> securityUtilsProvider;
 
     public void logOverrideAudit(HttpServletRequest request) {
         String roleAssignmentUrl = request.getHeader(roleAssignmentUrlManager.getUrlHeaderName());
@@ -87,7 +83,7 @@ public class OverrideAuditService {
 
     private void putUserId(ObjectNode root) {
         try {
-            root.put("user-id", securityUtils.getUserId());
+            root.put("user-id", securityUtilsProvider.getObject().getUserId());
         } catch (Exception e) {
             log.warn("Error getting user id", e);
             root.put("user-id", "n/a");
@@ -156,7 +152,7 @@ public class OverrideAuditService {
     private String getServiceName(String s2sToken) {
         if (s2sToken != null) {
             try {
-                return securityUtils.getServiceNameFromS2SToken(s2sToken);
+                return securityUtilsProvider.getObject().getServiceNameFromS2SToken(s2sToken);
             } catch (Exception e) {
                 log.warn("Error decoding S2S token", e);
                 return "n/a";

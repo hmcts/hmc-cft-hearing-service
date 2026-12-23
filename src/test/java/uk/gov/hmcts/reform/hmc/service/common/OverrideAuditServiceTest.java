@@ -8,6 +8,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.web.MockHttpServletRequest;
 import uk.gov.hmcts.reform.hmc.config.UrlManager;
 import uk.gov.hmcts.reform.hmc.data.HearingStatusAuditEntity;
@@ -28,7 +29,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @ExtendWith(MockitoExtension.class)
 class OverrideAuditServiceTest {
@@ -50,6 +50,9 @@ class OverrideAuditServiceTest {
     private UrlManager dataStoreUrlManager;
 
     @Mock
+    private ObjectProvider<SecurityUtils> securityUtilsProvider;
+
+    @Mock
     private SecurityUtils securityUtils;
 
     @Captor
@@ -59,16 +62,13 @@ class OverrideAuditServiceTest {
 
     @BeforeEach
     void setUp() {
-        openMocks(this);
         overrideAuditService = new OverrideAuditService(
             hearingStatusAuditRepository,
             linkedHearingStatusAuditRepository,
             roleAssignmentUrlManager,
-            dataStoreUrlManager
+            dataStoreUrlManager,
+            securityUtilsProvider
         );
-
-        overrideAuditService.setSecurityUtils(securityUtils);
-
         when(roleAssignmentUrlManager.getUrlHeaderName()).thenReturn("Role-Assignment-Url");
         when(dataStoreUrlManager.getUrlHeaderName()).thenReturn("Data-Store-Url");
     }
@@ -102,6 +102,7 @@ class OverrideAuditServiceTest {
     void logOverrideAuditShouldSaveAuditEntryIfAlternativeUrlIsEmpty() {
         // given
         when(roleAssignmentUrlManager.getHost()).thenReturn("http://role-assignment.internal");
+        when(securityUtilsProvider.getObject()).thenReturn(securityUtils);
         when(securityUtils.getUserId()).thenReturn("user1234");
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute(
@@ -117,7 +118,7 @@ class OverrideAuditServiceTest {
         HearingStatusAuditEntity entity = hearingStatusCaptor.getValue();
         assertThat(entity.getHearingId()).isEqualTo("1234");
         JsonNode otherInfo = entity.getOtherInfo();
-        assertThat(otherInfo.get("role-assignment-url").asText()).isEqualTo("");
+        assertThat(otherInfo.get("role-assignment-url").asText()).isEmpty();
         assertThat(toLocalDateTime(otherInfo.get("requestTimestamp"))).isCloseToUtcNow(within(1, ChronoUnit.SECONDS));
         assertThat(otherInfo.get("user-id").asText()).isEqualTo("user1234");
     }
@@ -125,6 +126,7 @@ class OverrideAuditServiceTest {
     @Test
     void logOverrideAuditShouldSaveBody() {
         when(dataStoreUrlManager.getHost()).thenReturn("http://data-store.internal");
+        when(securityUtilsProvider.getObject()).thenReturn(securityUtils);
         when(securityUtils.getUserId()).thenReturn("user1234");
 
         MockHttpServletRequest request = new MockHttpServletRequest();
@@ -147,6 +149,7 @@ class OverrideAuditServiceTest {
     @Test
     void logOverrideAuditShouldGetServiceName() {
         when(dataStoreUrlManager.getHost()).thenReturn("http://data-store.internal");
+        when(securityUtilsProvider.getObject()).thenReturn(securityUtils);
         when(securityUtils.getServiceNameFromS2SToken("Bearer " + DUMMY)).thenReturn("myServiceName");
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Data-Store-Url", "http://data-store.example.org");
@@ -225,6 +228,7 @@ class OverrideAuditServiceTest {
     private void commonSetup() {
         when(roleAssignmentUrlManager.getHost()).thenReturn("http://role-assignment.internal");
         when(dataStoreUrlManager.getHost()).thenReturn("http://data-store.internal");
+        when(securityUtilsProvider.getObject()).thenReturn(securityUtils);
         when(securityUtils.getUserId()).thenReturn("user1234");
     }
 

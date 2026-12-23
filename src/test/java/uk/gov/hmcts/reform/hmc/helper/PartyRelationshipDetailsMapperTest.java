@@ -33,8 +33,11 @@ class PartyRelationshipDetailsMapperTest {
         partyDetails.setIndividualDetails(TestingUtil.individualDetails());
         HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
         hearingPartyEntity.setPartyReference("MyUnknownValue");
-        final BadRequestException badRequestException = assertThrows(BadRequestException.class, () ->
-                partyRelationshipDetailsMapper.modelToEntity(partyDetails, List.of(hearingPartyEntity)));
+        List<HearingPartyEntity> hearingParties = List.of(hearingPartyEntity);
+        BadRequestException badRequestException = assertThrows(
+            BadRequestException.class,
+            () -> partyRelationshipDetailsMapper.modelToEntity(partyDetails, hearingParties)
+        );
         assertEquals("Cannot find unique PartyID with value P1", badRequestException.getMessage());
     }
 
@@ -45,8 +48,9 @@ class PartyRelationshipDetailsMapperTest {
         partyDetails.setIndividualDetails(TestingUtil.individualDetails());
         HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
         hearingPartyEntity.setPartyReference("P3");
-        final BadRequestException badRequestException = assertThrows(BadRequestException.class, () ->
-                partyRelationshipDetailsMapper.modelToEntity(partyDetails, List.of(hearingPartyEntity)));
+        List<HearingPartyEntity> hearingParties = List.of(hearingPartyEntity);
+        BadRequestException badRequestException = assertThrows(BadRequestException.class, () ->
+                partyRelationshipDetailsMapper.modelToEntity(partyDetails, hearingParties));
         assertEquals("Cannot find unique PartyID with value P1", badRequestException.getMessage());
     }
 

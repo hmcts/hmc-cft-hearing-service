@@ -10,7 +10,6 @@ import uk.gov.hmcts.reform.hmc.model.RelatedParty;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Component
 public class PartyRelationshipDetailsMapper {
@@ -50,7 +49,7 @@ public class PartyRelationshipDetailsMapper {
 
         final List<HearingPartyEntity> matchingHearingPartyEntities = hearingPartyEntities.stream()
                 .filter(hearingPartyEntity -> relatedPartyId.equals(hearingPartyEntity.getPartyReference()))
-                .collect(Collectors.toList());
+                .toList();
 
         if (matchingHearingPartyEntities.size() != 1) {
             throw new BadRequestException(

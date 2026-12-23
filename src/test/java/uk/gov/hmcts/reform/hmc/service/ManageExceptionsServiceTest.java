@@ -26,7 +26,7 @@ import uk.gov.hmcts.reform.hmc.model.ManageExceptionResponse;
 import uk.gov.hmcts.reform.hmc.model.SupportRequest;
 import uk.gov.hmcts.reform.hmc.model.SupportRequestResponse;
 import uk.gov.hmcts.reform.hmc.repository.HearingRepository;
-import uk.gov.hmcts.reform.hmc.security.idam.IdamRepository;
+import uk.gov.hmcts.reform.hmc.security.idam.IdamComponent;
 import uk.gov.hmcts.reform.hmc.service.common.HearingStatusAuditService;
 import uk.gov.hmcts.reform.hmc.utils.TestingUtil;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
@@ -95,7 +95,7 @@ class ManageExceptionsServiceTest {
     ApplicationParams applicationParams;
 
     @Mock
-    IdamRepository idamRepository;
+    IdamComponent idamComponent;
 
     private static final String CLIENT_S2S_TOKEN = "tech_admin_ui";
 

@@ -7,7 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
-import uk.gov.hmcts.reform.hmc.security.idam.IdamRepository;
+import uk.gov.hmcts.reform.hmc.security.idam.IdamComponent;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.ArrayList;
@@ -23,22 +23,25 @@ public class JwtGrantedAuthoritiesConverter implements Converter<Jwt, Collection
 
     public static final String TOKEN_NAME = "tokenName";
 
-    private final IdamRepository idamRepository;
+    private final IdamComponent idamComponent;
 
     @Autowired
-    public JwtGrantedAuthoritiesConverter(IdamRepository idamRepository) {
-        this.idamRepository = idamRepository;
+    public JwtGrantedAuthoritiesConverter(IdamComponent idamComponent) {
+        this.idamComponent = idamComponent;
     }
 
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (jwt.hasClaim(TOKEN_NAME) && jwt.getClaim(TOKEN_NAME).equals(ACCESS_TOKEN)) {
-            UserInfo userInfo = idamRepository.getUserInfo(jwt.getTokenValue());
-            log.info("JwtGrantedAuthoritiesConverter retrieved user info from idamRepository. User Id={}. Roles={}.",
-                     userInfo.getUid(), userInfo.getRoles()
-            );
-            authorities = extractAuthorityFromClaims(userInfo.getRoles());
+            UserInfo userInfo = idamComponent.getUserInfo(jwt.getTokenValue());
+            if (userInfo != null) {
+                log.info(
+                    "JwtGrantedAuthoritiesConverter retrieved user info from idamComponent. User Id={}. Roles={}.",
+                    userInfo.getUid(), userInfo.getRoles()
+                );
+                authorities = extractAuthorityFromClaims(userInfo.getRoles());
+            }
         }
         return authorities;
     }

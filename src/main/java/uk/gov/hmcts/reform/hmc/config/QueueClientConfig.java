@@ -22,7 +22,7 @@ public class QueueClientConfig {
         this.applicationParams = applicationParams;
     }
 
-    @Bean("processed-messages-client")
+    @Bean("processedMessagesClient")
     public ServiceBusProcessorClient processedMessageQueueClient(
             MessageProcessor messageHandler) {
         log.info("Creating & returning new service bus processor client.");

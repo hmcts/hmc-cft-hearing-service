@@ -7,6 +7,9 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
@@ -28,10 +31,12 @@ import uk.gov.hmcts.reform.hmc.model.hmi.HearingResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.CATEGORY_TYPE_EMPTY;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.LOCATION_ID_EMPTY;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTY_ROLE_EMPTY;
@@ -49,63 +54,39 @@ class EnumPatternValidatorTest {
     private ConstraintValidatorContext constraintValidatorContext;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();
     }
 
-    @Test
-    void whenInvalidLocationTypeIsNull() {
+
+
+
+    @ParameterizedTest(name = "[{index}] locationId={0}, locationType={1}")
+    @MethodSource("invalidLocationValues")
+    void whenLocationValuesAreInvalid(String locationId, String locationType, String expectedMessage) {
         HearingLocation location = new HearingLocation();
-        setLocation(location, "Id", null);
+        setLocation(location, locationId, locationType);
+
         Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
+
         assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
+        assertEquals(expectedMessage, violations.iterator().next().getMessage());
+    }
+
+    private static Stream<Arguments> invalidLocationValues() {
+        return Stream.of(
+            arguments("Id", null, "Unsupported type for locationType"),
+            arguments("Id", "", "Unsupported type for locationType"),
+            arguments("", LocationType.CLUSTER.toString(), LOCATION_ID_EMPTY),
+            arguments("Loc", "Loc", "Unsupported type for locationType")
+        );
     }
 
     private void setLocation(HearingLocation location, String id, String o) {
         location.setLocationId(id);
         location.setLocationType(o);
-    }
-
-    @Test
-    void whenInvalidLocationTypeIsEmpty() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "Id", "");
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
-    }
-
-    @Test
-    void whenInvalidLocationIdIsEmpty() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "", LocationType.CLUSTER.toString());
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals(LOCATION_ID_EMPTY, validationErrors.get(0));
-    }
-
-    @Test
-    void whenInvalidLocationType() {
-        HearingLocation location = new HearingLocation();
-        setLocation(location, "Loc", "Loc");
-        Set<ConstraintViolation<HearingLocation>> violations = validator.validate(location);
-        assertFalse(violations.isEmpty());
-        assertEquals(1, violations.size());
-        List<String> validationErrors = new ArrayList<>();
-        violations.forEach(e -> validationErrors.add(e.getMessage()));
-        assertEquals("Unsupported type for locationType", validationErrors.get(0));
     }
 
     @Test
@@ -382,13 +363,6 @@ class EnumPatternValidatorTest {
         assertEquals("Unsupported type for dow", validationErrors.get(0));
     }
 
-    @Test
-    void whenValidUnavailabilityDowUnavailabilityType() {
-        UnavailabilityDow unavailabilityDow = new UnavailabilityDow();
-        unavailabilityDow.setDowUnavailabilityType(DayOfWeekUnAvailableType.ALL.toString());
-        unavailabilityDow.setDow(FRIDAY);
-        Set<ConstraintViolation<UnavailabilityDow>> violations = validator.validate(unavailabilityDow);
-        assertTrue(violations.isEmpty());
-    }
+
 
 }

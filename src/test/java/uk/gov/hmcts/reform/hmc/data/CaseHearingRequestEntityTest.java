@@ -42,13 +42,13 @@ class CaseHearingRequestEntityTest {
     }
 
     @Test
-    void testClone() throws CloneNotSupportedException {
+    void testCopyForNewRequest() {
         CaseHearingRequestEntity entity = TestingUtil.caseHearingRequestEntityWithPartyOrgForClone();
         entity.setHearingChannels(hearingChannelsEntity());
-        CaseHearingRequestEntity cloned = (CaseHearingRequestEntity) entity.clone();
-        assert1(cloned);
-        assert2(cloned);
-        assert3(cloned);
+        CaseHearingRequestEntity copy = entity.copyForNewRequest();
+        assert1(copy);
+        assert2(copy);
+        assert3(copy);
     }
 
     @Test

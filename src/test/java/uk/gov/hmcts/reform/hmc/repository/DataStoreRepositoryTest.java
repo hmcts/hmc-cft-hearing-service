@@ -20,7 +20,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.CASE_NOT_FOUND;
@@ -64,7 +63,7 @@ class DataStoreRepositoryTest {
 
         // ASSERT
         assertThat(result).isEqualTo(caseDetails);
-        verify(dataStoreApi).getCaseDetailsByCaseIdViaExternalApi(eq(USER_TOKEN), eq(CASE_ID));
+        verify(dataStoreApi).getCaseDetailsByCaseIdViaExternalApi(USER_TOKEN, CASE_ID);
     }
 
     @Test
@@ -79,7 +78,7 @@ class DataStoreRepositoryTest {
 
         // ASSERT
         assertThat(result).isNull();
-        verify(dataStoreApi).getCaseDetailsByCaseIdViaExternalApi(eq(USER_TOKEN), eq(CASE_ID));
+        verify(dataStoreApi).getCaseDetailsByCaseIdViaExternalApi(USER_TOKEN, CASE_ID);
     }
 
     @Test
@@ -118,8 +117,8 @@ class DataStoreRepositoryTest {
         CaseSearchResult result = repository.findAllCasesByCaseIdUsingExternalApi(CASE_TYPE_ID,
                                                                                       "searchRequest");
         assertThat(result).isEqualTo(caseSearchResult);
-        verify(dataStoreApi).getCaseDetailsForAllCaseRefsByCaseIdViaExternalApi(eq(USER_TOKEN), eq(CASE_TYPE_ID),
-                                                                                eq("searchRequest"));
+        verify(dataStoreApi).getCaseDetailsForAllCaseRefsByCaseIdViaExternalApi(USER_TOKEN,CASE_TYPE_ID,
+                                                                               "searchRequest");
     }
 
     @Test
@@ -149,8 +148,8 @@ class DataStoreRepositoryTest {
         CaseSearchResult result = repository.findAllCasesByCaseIdUsingExternalApi(CASE_TYPE_ID,
                                                                                   "searchRequest");
         assertThat(result).isNull();
-        verify(dataStoreApi).getCaseDetailsForAllCaseRefsByCaseIdViaExternalApi(eq(USER_TOKEN), eq(CASE_TYPE_ID),
-                                                                                eq("searchRequest"));
+        verify(dataStoreApi).getCaseDetailsForAllCaseRefsByCaseIdViaExternalApi(USER_TOKEN, CASE_TYPE_ID,
+                                                                                "searchRequest");
     }
 
 

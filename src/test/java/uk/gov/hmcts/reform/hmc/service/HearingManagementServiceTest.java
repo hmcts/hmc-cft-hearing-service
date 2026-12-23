@@ -152,6 +152,7 @@ import static uk.gov.hmcts.reform.hmc.model.HearingResultType.COMPLETED;
 import static uk.gov.hmcts.reform.hmc.repository.DefaultRoleAssignmentRepository.ROLE_ASSIGNMENTS_NOT_FOUND;
 import static uk.gov.hmcts.reform.hmc.repository.DefaultRoleAssignmentRepository.ROLE_ASSIGNMENT_INVALID_ATTRIBUTES;
 import static uk.gov.hmcts.reform.hmc.repository.DefaultRoleAssignmentRepository.ROLE_ASSIGNMENT_INVALID_ROLE;
+import static uk.gov.hmcts.reform.hmc.repository.DefaultRoleAssignmentRepository.ROLE_ASSIGNMENT_MISSING_REQUIRED;
 import static uk.gov.hmcts.reform.hmc.service.AccessControlServiceImpl.HEARING_MANAGER;
 import static uk.gov.hmcts.reform.hmc.service.AccessControlServiceImpl.HEARING_VIEWER;
 import static uk.gov.hmcts.reform.hmc.utils.TestingUtil.CASE_REFERENCE;
@@ -247,7 +248,8 @@ class HearingManagementServiceTest {
     @Mock
     HmiHearingResponseMapper hmiHearingResponseMapper;
 
-    JsonNode jsonNode = mock(JsonNode.class);
+    @Mock
+    JsonNode jsonNode;
 
     @Mock
     HearingStatusAuditService hearingStatusAuditService;
@@ -772,7 +774,7 @@ class HearingManagementServiceTest {
             List<RoleAssignment> roleAssignmentList = new ArrayList<>();
             roleAssignmentList.add(roleAssignment);
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(roleAssignmentList)
+                .roleAssignmentList(roleAssignmentList)
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
         }
@@ -931,7 +933,7 @@ class HearingManagementServiceTest {
         void shouldThrowResourceNotFoundExceptionWhenNoRoleAssignmentsReturned() {
             doReturn(USER_ID).when(securityUtils).getUserId();
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(Collections.emptyList())
+                .roleAssignmentList(Collections.emptyList())
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
             List<String> requiredRoles = Collections.emptyList();
@@ -949,7 +951,7 @@ class HearingManagementServiceTest {
             List<RoleAssignment> roleAssignmentList = new ArrayList<>();
             roleAssignmentList.add(roleAssignment);
             RoleAssignments roleAssignments = RoleAssignments.builder()
-                .roleAssignments(roleAssignmentList)
+                .roleAssignmentList(roleAssignmentList)
                 .build();
             doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
             doReturn(USER_ID).when(securityUtils).getUserId();
@@ -963,75 +965,61 @@ class HearingManagementServiceTest {
         void shouldThrowInvalidRoleAssignmentExceptionWhenRoleAssignmentDoesNotMatchCaseDetails() {
             stubRoleAssignments(RoleAssignmentAttributes.builder()
                                     .jurisdiction(Optional.of(JURISDICTION))
-                                    .caseType(Optional.of(CASE_TYPE)), ROLE_NAME);
+                                    .caseType(Optional.of(CASE_TYPE)), "hearing-viewer");
             doReturn(USER_ID).when(securityUtils).getUserId();
             DataStoreCaseDetails caseDetails = DataStoreCaseDetails.builder()
-                .jurisdiction("Different Jurisdiction")
-                .caseTypeId("Different CaseTypeId")
+                .jurisdiction("Jurisdiction1")
+                .caseTypeId("CaseType1")
                 .build();
-            doReturn(caseDetails).when(dataStoreRepository).findCaseByCaseIdUsingExternalApi(CASE_REFERENCE);
             Exception exception = assertThrows(InvalidRoleAssignmentException.class, () ->
                 accessControlService.verifyCaseAccess(CASE_REFERENCE, REQUIRED_ROLES_MANAGER, null));
-            assertEquals(ROLE_ASSIGNMENT_INVALID_ATTRIBUTES, exception.getMessage());
+            assertEquals(ROLE_ASSIGNMENT_MISSING_REQUIRED, exception.getMessage());
         }
 
-        @Test
-        void shouldThrowInvalidRoleAssignmentExceptionWhenJurisdictionIsInvalidAndCaseTypeIsNull() {
+
+        @ParameterizedTest(name = "[{index}] jurisdiction={0}, caseTypeId={1}")
+        @MethodSource("invalidCaseDetails")
+        void shouldThrowInvalidRoleAssignmentExceptionWhenCaseDetailsDoNotMatch(
+            String jurisdiction, String caseTypeId
+        ) {
             stubRoleAssignments(RoleAssignmentAttributes.builder()
                                     .jurisdiction(Optional.of(JURISDICTION))
                                     .caseType(Optional.of(CASE_TYPE)), ROLE_NAME);
             doReturn(USER_ID).when(securityUtils).getUserId();
+
             DataStoreCaseDetails caseDetails = DataStoreCaseDetails.builder()
-                .jurisdiction("Different Jurisdiction")
-                .caseTypeId("Different CaseTypeId")
+                .jurisdiction(jurisdiction)
+                .caseTypeId(caseTypeId)
                 .build();
             doReturn(caseDetails).when(dataStoreRepository).findCaseByCaseIdUsingExternalApi(CASE_REFERENCE);
+
             Exception exception = assertThrows(InvalidRoleAssignmentException.class, () ->
                 accessControlService.verifyCaseAccess(CASE_REFERENCE, REQUIRED_ROLES_MANAGER, null));
+
             assertEquals(ROLE_ASSIGNMENT_INVALID_ATTRIBUTES, exception.getMessage());
         }
 
-        @Test
-        void shouldThrowInvalidRoleAssignmentExceptionWhenJurisdictionIsInvalidAndCaseTypeIsDifferent() {
-            stubRoleAssignments(RoleAssignmentAttributes.builder()
-                                    .jurisdiction(Optional.of(JURISDICTION))
-                                    .caseType(Optional.of(CASE_TYPE)), ROLE_NAME);
-            doReturn(USER_ID).when(securityUtils).getUserId();
-            DataStoreCaseDetails caseDetails = DataStoreCaseDetails.builder()
-                .jurisdiction("Different Jurisdiction")
-                .caseTypeId("Different CaseTypeId")
-                .build();
-            doReturn(caseDetails).when(dataStoreRepository).findCaseByCaseIdUsingExternalApi(CASE_REFERENCE);
-            Exception exception = assertThrows(InvalidRoleAssignmentException.class, () ->
-                accessControlService.verifyCaseAccess(CASE_REFERENCE, REQUIRED_ROLES_MANAGER, null));
-            assertEquals(ROLE_ASSIGNMENT_INVALID_ATTRIBUTES, exception.getMessage());
+        private static Stream<Arguments> invalidCaseDetails() {
+            return Stream.of(
+                Arguments.of(null, ""),
+                Arguments.of("", null),
+                Arguments.of("", "Different CaseTypeId"),
+                Arguments.of("Different Jurisdiction", ""),
+                Arguments.of("Different Jurisdiction", "Different CaseTypeId")
+            );
         }
 
-        @Test
-        void shouldThrowInvalidRoleAssignmentExceptionWhenCaseTypeIsInvalidAndJurisdictionIsDifferent() {
-            stubRoleAssignments(RoleAssignmentAttributes.builder()
-                                    .jurisdiction(Optional.of(JURISDICTION))
-                                    .caseType(Optional.of(CASE_TYPE)), ROLE_NAME);
-            doReturn(USER_ID).when(securityUtils).getUserId();
-            DataStoreCaseDetails caseDetails = DataStoreCaseDetails.builder()
-                .jurisdiction("Different Jurisdiction")
-                .caseTypeId("Different CaseTypeId")
-                .build();
-            doReturn(caseDetails).when(dataStoreRepository).findCaseByCaseIdUsingExternalApi(CASE_REFERENCE);
-            Exception exception = assertThrows(InvalidRoleAssignmentException.class, () ->
-                accessControlService.verifyCaseAccess(CASE_REFERENCE, REQUIRED_ROLES_MANAGER, null));
-            assertEquals(ROLE_ASSIGNMENT_INVALID_ATTRIBUTES, exception.getMessage());
-        }
+
 
         @Test
-        void shouldThrowInvalidRoleAssignmentExceptionWhenCaseTypeIsInvalidAndJurisdictionIsEmpty() {
+        void shouldThrowInvalidRoleAssignmentExceptionWhenCaseTypeIsInvalidAndJurisdictionIsNull() {
             stubRoleAssignments(RoleAssignmentAttributes.builder()
                                     .jurisdiction(Optional.of(JURISDICTION))
                                     .caseType(Optional.of(CASE_TYPE)), HEARING_MANAGER);
             doReturn(USER_ID).when(securityUtils).getUserId();
             DataStoreCaseDetails caseDetails = DataStoreCaseDetails.builder()
-                .jurisdiction("Different Jurisdiction")
-                .caseTypeId("Different CaseTypeId")
+                .jurisdiction(null)
+                .caseTypeId("")
                 .build();
             doReturn(caseDetails).when(dataStoreRepository).findCaseByCaseIdUsingExternalApi(INVALID_CASE_REFERENCE);
             Exception exception = assertThrows(InvalidRoleAssignmentException.class, () ->
@@ -1159,21 +1147,33 @@ class HearingManagementServiceTest {
     @DisplayName("updateHearing")
     class UpdateHearing {
 
-        @Test
-        void updateHearingRequestShouldPassWithValidDetails() {
+
+
+        @ParameterizedTest(name = "[{index}] deploymentId={0}")
+        @MethodSource("validDeploymentIds")
+        void updateHearingRequestShouldPassWithValidDetails(String deploymentId) {
             UpdateHearingRequest hearingRequest = TestingUtil.updateHearingRequest();
-            final int versionNumber = hearingRequest.getRequestDetails().getVersionNumber();
+            int versionNumber = hearingRequest.getRequestDetails().getVersionNumber();
             mockValidHearing(HEARING_ID, versionNumber, hearingRequest);
             mockGetEntities(hearingRequest);
             mockSubmitRequest();
 
-            HearingResponse hearingResponse = hearingManagementService.updateHearingRequest(HEARING_ID, hearingRequest,
-                                                                                            null, CLIENT_S2S_TOKEN);
-            assertEquals(hearingResponse.getVersionNumber(), versionNumber + 1);
+            HearingResponse hearingResponse = hearingManagementService.updateHearingRequest(
+                HEARING_ID, hearingRequest, deploymentId, CLIENT_S2S_TOKEN
+            );
+
+            assertEquals(versionNumber + 1, hearingResponse.getVersionNumber());
             verify(hearingRepository).existsById(HEARING_ID);
             verify(caseHearingRequestRepository).getLatestVersionNumber(HEARING_ID);
             verify(hearingStatusAuditService, times(1))
                 .saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(any());
+        }
+
+        private static Stream<Arguments> validDeploymentIds() {
+            return Stream.of(
+                Arguments.of((String) null),
+                Arguments.of("ABA")
+            );
         }
 
         @Test
@@ -1507,22 +1507,7 @@ class HearingManagementServiceTest {
             assertEquals("No hearing found for reference: 2000000000", exception.getMessage());
         }
 
-        @Test
-        void updateHearingRequestShouldPassWithCaseRefSameAsInPost() {
-            UpdateHearingRequest hearingRequest = TestingUtil.updateHearingRequest();
-            final int versionNumber = hearingRequest.getRequestDetails().getVersionNumber();
-            mockValidHearing(HEARING_ID, versionNumber, hearingRequest);
-            mockGetEntities(hearingRequest);
-            mockSubmitRequest();
 
-            HearingResponse hearingResponse = hearingManagementService.updateHearingRequest(HEARING_ID, hearingRequest,
-                                                                                            null, CLIENT_S2S_TOKEN);
-            assertEquals(hearingResponse.getVersionNumber(), versionNumber + 1);
-            verify(hearingRepository).existsById(HEARING_ID);
-            verify(caseHearingRequestRepository).getLatestVersionNumber(HEARING_ID);
-            verify(hearingStatusAuditService, times(1))
-                .saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(any());
-        }
 
         @Test
         void updateHearingRequestShouldFailAsCaseRefIsChangedForUpdate() {
@@ -1542,22 +1527,7 @@ class HearingManagementServiceTest {
             assertEquals(ValidationError.INVALID_CASE_REFERENCE, exception.getMessage());
         }
 
-        @Test
-        void updateHearingRequestShouldPassWithDeploymentId() {
-            UpdateHearingRequest hearingRequest = TestingUtil.updateHearingRequest();
-            final int versionNumber = hearingRequest.getRequestDetails().getVersionNumber();
-            mockValidHearing(HEARING_ID, versionNumber, hearingRequest);
-            mockGetEntities(hearingRequest);
-            mockSubmitRequest();
 
-            HearingResponse hearingResponse = hearingManagementService.updateHearingRequest(HEARING_ID, hearingRequest,
-                                                                                            "ABA", CLIENT_S2S_TOKEN);
-            assertEquals(hearingResponse.getVersionNumber(), versionNumber + 1);
-            verify(hearingRepository).existsById(HEARING_ID);
-            verify(caseHearingRequestRepository).getLatestVersionNumber(HEARING_ID);
-            verify(hearingStatusAuditService, times(1))
-                .saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(any());
-        }
 
         private int mockValidHearing(long hearingId, int versionNumber, UpdateHearingRequest hearingRequest) {
 

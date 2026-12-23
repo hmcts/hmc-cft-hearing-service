@@ -15,7 +15,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @RestController
 public class LinkedHearingGroupController {
 
-    private LinkedHearingGroupService linkedHearingGroupService;
+    private final LinkedHearingGroupService linkedHearingGroupService;
 
     public LinkedHearingGroupController(LinkedHearingGroupService linkedHearingGroupService) {
         this.linkedHearingGroupService = linkedHearingGroupService;

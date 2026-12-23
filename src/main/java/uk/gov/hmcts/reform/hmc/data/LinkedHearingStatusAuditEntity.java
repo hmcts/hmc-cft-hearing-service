@@ -12,21 +12,18 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Table(name = "linked_hearing_status_audit")
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Data
-public class LinkedHearingStatusAuditEntity extends AuditBaseEntity implements Serializable {
-
-    private static final long serialVersionUID = 8647223748985181708L;
+public class LinkedHearingStatusAuditEntity extends AuditBaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "linked_hearing_status_audit_id_seq_generator")
-    @SequenceGenerator(name = "linked_hearing_status_audit_id_seq_generator", 
+    @SequenceGenerator(name = "linked_hearing_status_audit_id_seq_generator",
         sequenceName = "linked_hearing_status_audit_id_seq", allocationSize = 1)
     @Column(name = "id")
     private Long id;

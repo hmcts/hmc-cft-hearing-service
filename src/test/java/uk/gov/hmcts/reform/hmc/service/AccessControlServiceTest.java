@@ -95,7 +95,7 @@ class AccessControlServiceTest {
         List<RoleAssignment> roleAssignmentList = new ArrayList<>();
         roleAssignmentList.add(roleAssignment);
         RoleAssignments roleAssignments = RoleAssignments.builder()
-            .roleAssignments(roleAssignmentList)
+            .roleAssignmentList(roleAssignmentList)
             .build();
         doReturn(roleAssignments).when(roleAssignmentService).getRoleAssignments(USER_ID);
     }

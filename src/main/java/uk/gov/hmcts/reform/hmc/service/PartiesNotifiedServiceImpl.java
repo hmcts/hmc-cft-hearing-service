@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.hmc.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.hmc.data.HearingEntity;
 import uk.gov.hmcts.reform.hmc.data.HearingResponseEntity;
@@ -30,7 +29,6 @@ import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTIES_NOTIFIE
 import static uk.gov.hmcts.reform.hmc.exceptions.ValidationError.PARTIES_NOTIFIED_NO_SUCH_RESPONSE;
 
 @Service
-@Component
 @Slf4j
 public class PartiesNotifiedServiceImpl implements PartiesNotifiedService {
 

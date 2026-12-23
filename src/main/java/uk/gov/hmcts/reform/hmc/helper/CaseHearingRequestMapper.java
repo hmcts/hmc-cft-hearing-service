@@ -101,11 +101,8 @@ public class CaseHearingRequestMapper {
                                                   Integer requestVersion,
                                                   CaseHearingRequestEntity caseHearingCurrent) {
         CaseHearingRequestEntity caseHearingRequestNew = new CaseHearingRequestEntity();
-        try {
-            caseHearingRequestNew = (CaseHearingRequestEntity) caseHearingCurrent.clone();
-        } catch (CloneNotSupportedException e) {
-            log.error("Error while reading the response:{}", e.getMessage());
-        }
+        caseHearingRequestNew = caseHearingCurrent.copyForNewRequest();
+
         caseHearingRequestNew.setVersionNumber(requestVersion);
         caseHearingRequestNew.setCancellationReasons(setCancellationReasonsEntities(
             deleteHearingRequest
@@ -135,14 +132,12 @@ public class CaseHearingRequestMapper {
         }).toList();
     }
 
+    @SuppressWarnings("java:S2447") // Null means the panel flag was not supplied.
     private Boolean getIsAPanelFlagBoolean(Object isAPanelFlag) {
-        if (null == isAPanelFlag) {
+        if (isAPanelFlag == null) {
             return null;
         }
-        if (isAPanelFlag.equals(Boolean.TRUE) || isAPanelFlag.equals("true")) {
-            return Boolean.TRUE;
-        }
-        return Boolean.FALSE;
+        return Boolean.TRUE.equals(isAPanelFlag) || "true".equals(isAPanelFlag);
     }
 
     private LocalDateTime currentTime() {

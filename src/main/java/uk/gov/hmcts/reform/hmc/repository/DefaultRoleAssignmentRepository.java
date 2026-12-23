@@ -120,12 +120,12 @@ public class DefaultRoleAssignmentRepository implements RoleAssignmentRepository
             return false;
         }
 
-        List<RoleAssignmentResource> roleAssignments = body.getRoleAssignments();
-        if (roleAssignments == null) {
+        List<RoleAssignmentResource> roleAssignmentResources = body.getRoleAssignmentResources();
+        if (roleAssignmentResources == null) {
             return false;
         }
 
-        return !roleAssignments.isEmpty();
+        return !roleAssignmentResources.isEmpty();
     }
 
     private String getETag(String etag) {
@@ -137,8 +137,8 @@ public class DefaultRoleAssignmentRepository implements RoleAssignmentRepository
 
     private RuntimeException mapException(Exception exception, String processDescription) {
 
-        if (exception instanceof HttpClientErrorException
-            && HttpStatus.valueOf(((HttpClientErrorException) exception).getRawStatusCode()).is4xxClientError()) {
+        if (exception instanceof HttpClientErrorException httpClientErrorException
+            && HttpStatus.valueOf(httpClientErrorException.getRawStatusCode()).is4xxClientError()) {
             return new BadRequestException(
                 String.format(ROLE_ASSIGNMENTS_CLIENT_ERROR, processDescription, exception.getMessage()));
         } else {

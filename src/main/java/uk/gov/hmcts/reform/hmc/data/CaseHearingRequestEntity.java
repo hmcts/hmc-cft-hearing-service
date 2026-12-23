@@ -37,14 +37,14 @@ import java.util.List;
 @SecondaryTable(name = "HEARING",
     pkJoinColumns = {
         @PrimaryKeyJoinColumn(name = "hearing_id")})
-public class CaseHearingRequestEntity extends BaseEntity implements Cloneable, Serializable {
+public class CaseHearingRequestEntity extends BaseEntity implements Serializable {
 
     private static final long serialVersionUID = -3590902739857407292L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "case_hearing_id_seq_generator")
-    @SequenceGenerator(name = "case_hearing_id_seq_generator", 
+    @SequenceGenerator(name = "case_hearing_id_seq_generator",
         sequenceName = "case_hearing_id_seq", allocationSize = 1)
     @Column(name = "case_hearing_id")
     private Long caseHearingID;
@@ -220,113 +220,119 @@ public class CaseHearingRequestEntity extends BaseEntity implements Cloneable, S
         this.isAPanelFlag = original.isAPanelFlag;
     }
 
-    @Override
-    public Object clone() throws CloneNotSupportedException {
-        CaseHearingRequestEntity cloned = (CaseHearingRequestEntity)super.clone();
-        cloneCaseCategories(cloned);
-        cloneNonStandardDurations(cloned);
-        cloneRequiredLocations(cloned);
-        cloneRequiredFacilities(cloned);
-        cloneHearingParties(cloned);
-        clonePanelRequirements(cloned);
-        clonePanelAuthorisationRequirements(cloned);
-        clonePanelSpecialisms(cloned);
-        clonePanelUserRequirements(cloned);
-        cloneHearingChannels(cloned);
-        cloned.setCaseHearingID(null);
-        cloned.setAmendReasonCodes(Collections.emptyList());
-        return cloned;
+
+
+    public CaseHearingRequestEntity copyForNewRequest() {
+        CaseHearingRequestEntity copy = new CaseHearingRequestEntity(this);
+
+        copyCaseCategories(copy);
+        copyNonStandardDurations(copy);
+        copyRequiredLocations(copy);
+        copyRequiredFacilities(copy);
+        copyHearingParties(copy);
+        copyPanelRequirements(copy);
+        copyPanelAuthorisationRequirements(copy);
+        copyPanelSpecialisms(copy);
+        copyPanelUserRequirements(copy);
+        copyHearingChannels(copy);
+
+        copy.setCaseHearingID(null);
+        copy.setAmendReasonCodes(Collections.emptyList());
+        return copy;
     }
 
-    private void cloneCaseCategories(CaseHearingRequestEntity cloned)  {
+
+
+
+    private void copyCaseCategories(CaseHearingRequestEntity copy)  {
         //CaseCategories
         List<CaseCategoriesEntity> caseCategoriesList = new ArrayList<>();
-        if (null != cloned.getCaseCategories()) {
-            for (CaseCategoriesEntity cce : cloned.getCaseCategories()) {
-                CaseCategoriesEntity clonedSubValue = new CaseCategoriesEntity(cce);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                caseCategoriesList.add(clonedSubValue);
+        if (null != copy.getCaseCategories()) {
+            for (CaseCategoriesEntity cce : copy.getCaseCategories()) {
+                CaseCategoriesEntity copySubValue = new CaseCategoriesEntity(cce);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                caseCategoriesList.add(copySubValue);
             }
         }
-        cloned.setCaseCategories(caseCategoriesList);
+        copy.setCaseCategories(caseCategoriesList);
     }
 
-    private void clonePanelUserRequirements(CaseHearingRequestEntity cloned) {
+    private void copyPanelUserRequirements(CaseHearingRequestEntity copy) {
         //PanelUserRequirementsEntity
         List<PanelUserRequirementsEntity> panelUserRequirementsList = new ArrayList<>();
-        if (null != cloned.getPanelUserRequirements()) {
-            for (PanelUserRequirementsEntity pure : cloned.getPanelUserRequirements()) {
-                PanelUserRequirementsEntity clonedSubValue = new PanelUserRequirementsEntity(pure);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                panelUserRequirementsList.add(clonedSubValue);
+        if (null != copy.getPanelUserRequirements()) {
+            for (PanelUserRequirementsEntity pure : copy.getPanelUserRequirements()) {
+                PanelUserRequirementsEntity copySubValue = new PanelUserRequirementsEntity(pure);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                panelUserRequirementsList.add(copySubValue);
             }
         }
-        cloned.setPanelUserRequirements(panelUserRequirementsList);
+        copy.setPanelUserRequirements(panelUserRequirementsList);
     }
 
-    private void clonePanelSpecialisms(CaseHearingRequestEntity cloned) {
+    private void copyPanelSpecialisms(CaseHearingRequestEntity copy) {
         //PanelSpecialismsEntity
         List<PanelSpecialismsEntity> panelSpecialismsList = new ArrayList<>();
-        if (null != cloned.getPanelSpecialisms()) {
-            for (PanelSpecialismsEntity pse : cloned.getPanelSpecialisms()) {
-                PanelSpecialismsEntity clonedSubValue = new PanelSpecialismsEntity(pse);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                panelSpecialismsList.add(clonedSubValue);
+        if (null != copy.getPanelSpecialisms()) {
+            for (PanelSpecialismsEntity pse : copy.getPanelSpecialisms()) {
+                PanelSpecialismsEntity copySubValue = new PanelSpecialismsEntity(pse);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                panelSpecialismsList.add(copySubValue);
             }
         }
-        cloned.setPanelSpecialisms(panelSpecialismsList);
+        copy.setPanelSpecialisms(panelSpecialismsList);
     }
 
-    private void clonePanelAuthorisationRequirements(CaseHearingRequestEntity cloned) {
+    private void copyPanelAuthorisationRequirements(CaseHearingRequestEntity copy) {
         //PanelAuthorisationRequirementsEntity
         List<PanelAuthorisationRequirementsEntity> panelAuthorisationRequirementsList = new ArrayList<>();
-        if (null != cloned.getPanelAuthorisationRequirements()) {
-            for (PanelAuthorisationRequirementsEntity par : cloned.getPanelAuthorisationRequirements()) {
-                PanelAuthorisationRequirementsEntity clonedSubValue = new PanelAuthorisationRequirementsEntity(par);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                panelAuthorisationRequirementsList.add(clonedSubValue);
+        if (null != copy.getPanelAuthorisationRequirements()) {
+            for (PanelAuthorisationRequirementsEntity par : copy.getPanelAuthorisationRequirements()) {
+                PanelAuthorisationRequirementsEntity copySubValue = new PanelAuthorisationRequirementsEntity(par);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                panelAuthorisationRequirementsList.add(copySubValue);
             }
         }
-        cloned.setPanelAuthorisationRequirements(panelAuthorisationRequirementsList);
+        copy.setPanelAuthorisationRequirements(panelAuthorisationRequirementsList);
     }
 
-    private void clonePanelRequirements(CaseHearingRequestEntity cloned) {
+    private void copyPanelRequirements(CaseHearingRequestEntity copy) {
         //PanelRequirementsEntity
         List<PanelRequirementsEntity> panelRequirementsList = new ArrayList<>();
-        if (null != cloned.getPanelRequirements()) {
-            for (PanelRequirementsEntity pre : cloned.getPanelRequirements()) {
-                PanelRequirementsEntity clonedSubValue = new PanelRequirementsEntity(pre);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                panelRequirementsList.add(clonedSubValue);
+        if (null != copy.getPanelRequirements()) {
+            for (PanelRequirementsEntity pre : copy.getPanelRequirements()) {
+                PanelRequirementsEntity copySubValue = new PanelRequirementsEntity(pre);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                panelRequirementsList.add(copySubValue);
             }
         }
-        cloned.setPanelRequirements(panelRequirementsList);
+        copy.setPanelRequirements(panelRequirementsList);
     }
 
-    private void cloneHearingParties(CaseHearingRequestEntity cloned) throws CloneNotSupportedException {
+    private void copyHearingParties(CaseHearingRequestEntity copy) {
         //HearingPartyEntity
         List<HearingPartyEntity> hearingPartiesList = new ArrayList<>();
-        if (null != cloned.getHearingParties()) {
-            for (HearingPartyEntity hp : cloned.getHearingParties()) {
-                HearingPartyEntity clonedSubValue = (HearingPartyEntity)hp.clone();
-                clonedSubValue.setTechPartyId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                hearingPartiesList.add(clonedSubValue);
+        if (null != copy.getHearingParties()) {
+            for (HearingPartyEntity hp : copy.getHearingParties()) {
+                HearingPartyEntity copySubValue = (HearingPartyEntity)hp.copyForNewRequest();
+                copySubValue.setTechPartyId(null);
+                copySubValue.setCaseHearing(copy);
+                hearingPartiesList.add(copySubValue);
             }
         }
-        cloned.setHearingParties(hearingPartiesList);
+        copy.setHearingParties(hearingPartiesList);
 
-        for (HearingPartyEntity hp : cloned.getHearingParties()) {
+        for (HearingPartyEntity hp : copy.getHearingParties()) {
             if (!CollectionUtils.isEmpty(hp.getPartyRelationshipDetailsEntity())) {
                 for (PartyRelationshipDetailsEntity prde : hp.getPartyRelationshipDetailsEntity()) {
                     prde.setTargetTechParty(getHearingPartyEntityByReference(
                         hp.getPartyReference(),
-                        cloned.getHearingParties()
+                        copy.getHearingParties()
                     ));
                 }
             }
@@ -348,58 +354,58 @@ public class CaseHearingRequestEntity extends BaseEntity implements Cloneable, S
         return matchingHearingPartyEntities.get(0);
     }
 
-    private void cloneRequiredFacilities(CaseHearingRequestEntity cloned) {
+    private void copyRequiredFacilities(CaseHearingRequestEntity copy) {
         //RequiredFacilitiesEntity
         List<RequiredFacilitiesEntity> requiredFacilitiesList = new ArrayList<>();
-        if (null != cloned.getRequiredFacilities()) {
-            for (RequiredFacilitiesEntity rfe : cloned.getRequiredFacilities()) {
-                RequiredFacilitiesEntity clonedSubValue =  new RequiredFacilitiesEntity(rfe);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                requiredFacilitiesList.add(clonedSubValue);
+        if (null != copy.getRequiredFacilities()) {
+            for (RequiredFacilitiesEntity rfe : copy.getRequiredFacilities()) {
+                RequiredFacilitiesEntity copySubValue =  new RequiredFacilitiesEntity(rfe);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                requiredFacilitiesList.add(copySubValue);
             }
         }
-        cloned.setRequiredFacilities(requiredFacilitiesList);
+        copy.setRequiredFacilities(requiredFacilitiesList);
     }
 
-    private void cloneRequiredLocations(CaseHearingRequestEntity cloned) {
+    private void copyRequiredLocations(CaseHearingRequestEntity copy) {
         //RequiredLocationsEntity
         List<RequiredLocationsEntity> requiredLocationsList = new ArrayList<>();
-        if (null != cloned.getRequiredLocations()) {
-            for (RequiredLocationsEntity rle : cloned.getRequiredLocations()) {
-                RequiredLocationsEntity clonedSubValue = new RequiredLocationsEntity(rle);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                requiredLocationsList.add(clonedSubValue);
+        if (null != copy.getRequiredLocations()) {
+            for (RequiredLocationsEntity rle : copy.getRequiredLocations()) {
+                RequiredLocationsEntity copySubValue = new RequiredLocationsEntity(rle);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                requiredLocationsList.add(copySubValue);
             }
         }
-        cloned.setRequiredLocations(requiredLocationsList);
+        copy.setRequiredLocations(requiredLocationsList);
     }
 
-    private void cloneNonStandardDurations(CaseHearingRequestEntity cloned) {
+    private void copyNonStandardDurations(CaseHearingRequestEntity copy) {
         //nonStandardDuration
         List<NonStandardDurationsEntity> nonStandardDurationsList = new ArrayList<>();
-        if (null != cloned.getNonStandardDurations()) {
-            for (NonStandardDurationsEntity nsde : cloned.getNonStandardDurations()) {
-                NonStandardDurationsEntity clonedSubValue = new NonStandardDurationsEntity(nsde);
-                clonedSubValue.setId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                nonStandardDurationsList.add(clonedSubValue);
+        if (null != copy.getNonStandardDurations()) {
+            for (NonStandardDurationsEntity nsde : copy.getNonStandardDurations()) {
+                NonStandardDurationsEntity copySubValue = new NonStandardDurationsEntity(nsde);
+                copySubValue.setId(null);
+                copySubValue.setCaseHearing(copy);
+                nonStandardDurationsList.add(copySubValue);
             }
         }
-        cloned.setNonStandardDurations(nonStandardDurationsList);
+        copy.setNonStandardDurations(nonStandardDurationsList);
     }
 
-    private void cloneHearingChannels(CaseHearingRequestEntity cloned) {
+    private void copyHearingChannels(CaseHearingRequestEntity copy) {
         List<HearingChannelsEntity> hearingChannelsList = new ArrayList<>();
-        if (null != cloned.getHearingChannels()) {
-            for (HearingChannelsEntity hce : cloned.getHearingChannels()) {
-                HearingChannelsEntity clonedSubValue = new HearingChannelsEntity(hce);
-                clonedSubValue.setHearingChannelsId(null);
-                clonedSubValue.setCaseHearing(cloned);
-                hearingChannelsList.add(clonedSubValue);
+        if (null != copy.getHearingChannels()) {
+            for (HearingChannelsEntity hce : copy.getHearingChannels()) {
+                HearingChannelsEntity copySubValue = new HearingChannelsEntity(hce);
+                copySubValue.setHearingChannelsId(null);
+                copySubValue.setCaseHearing(copy);
+                hearingChannelsList.add(copySubValue);
             }
         }
-        cloned.setHearingChannels(hearingChannelsList);
+        copy.setHearingChannels(hearingChannelsList);
     }
 }

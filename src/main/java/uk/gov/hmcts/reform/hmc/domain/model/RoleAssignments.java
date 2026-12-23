@@ -12,5 +12,5 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleAssignments {
-    private List<RoleAssignment> roleAssignments;
+    private List<RoleAssignment> roleAssignmentList;
 }

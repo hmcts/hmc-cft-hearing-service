@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,7 +31,6 @@ import uk.gov.hmcts.reform.hmc.data.HearingResponseEntity;
 import uk.gov.hmcts.reform.hmc.domain.model.enums.HearingStatus;
 import uk.gov.hmcts.reform.hmc.exceptions.BadRequestException;
 import uk.gov.hmcts.reform.hmc.exceptions.HearingNotFoundException;
-import uk.gov.hmcts.reform.hmc.exceptions.ListAssistResponseException;
 import uk.gov.hmcts.reform.hmc.exceptions.ResourceNotFoundException;
 import uk.gov.hmcts.reform.hmc.helper.hmi.HmiHearingResponseMapper;
 import uk.gov.hmcts.reform.hmc.model.HmcHearingResponse;
@@ -54,7 +52,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -86,7 +83,7 @@ class InboundQueueServiceTest {
     private HmiHearingResponseMapper hmiHearingResponseMapper;
 
     @Mock
-    private ServiceBusReceivedMessageContext messageContext = mock(ServiceBusReceivedMessageContext.class);
+    private ServiceBusReceivedMessageContext messageContext;
 
     @Mock
     ObjectMapperService objectMapperService;
@@ -196,7 +193,7 @@ class InboundQueueServiceTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hearingIdValidator = new HearingIdValidator(hearingRepository, actualHearingRepository,
                 actualHearingDayRepository);
@@ -838,8 +835,7 @@ class InboundQueueServiceTest {
         }
 
         @Test
-        @Disabled
-        void shouldProcessErrorResponseWithNoIssues() {
+        void shouldProcessErrorResponseWithNoIssues() throws JsonProcessingException {
             Map<String, Object> applicationProperties = new HashMap<>();
             applicationProperties.put(MESSAGE_TYPE, MessageType.ERROR);
             applicationProperties.put(HEARING_ID, "2000000000");
@@ -856,13 +852,15 @@ class InboundQueueServiceTest {
                 .thenReturn(generateHmcResponse(HearingStatus.EXCEPTION));
             when(objectMapperService.convertObjectToJsonNode(any())).thenReturn(jsonNode);
             doNothing().when(messageSenderToTopicConfiguration).sendMessage(any(), any(),any(), any());
-
+            given(messageContext.getMessage()).willReturn(message);
+            given(messageContext.getMessage().getApplicationProperties()).willReturn(applicationProperties);
             JsonNode data = OBJECT_MAPPER.convertValue(errorDetails, JsonNode.class);
-            Exception exception = assertThrows(ListAssistResponseException.class, () ->
-                inboundQueueService.processMessage(data, messageContext));
-            assertEquals("Error received for hearing Id: 2000000000 with an "
-                             + "error message of 2000 Unable to create case", exception.getMessage());
-            verify(hearingStatusAuditService, never())
+            inboundQueueService.processMessage(data, messageContext);
+            verify(hearingRepository).findById(2000000000L);
+            verify(hearingRepository).save(hearingEntity);
+            verify(messageSenderToTopicConfiguration)
+                .sendMessage(any(), any(), any(), any());
+            verify(hearingStatusAuditService)
                 .saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(any());
         }
 

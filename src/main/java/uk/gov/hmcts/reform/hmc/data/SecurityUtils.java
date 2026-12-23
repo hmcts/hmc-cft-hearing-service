@@ -9,7 +9,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
-import uk.gov.hmcts.reform.hmc.security.idam.IdamRepository;
+import uk.gov.hmcts.reform.hmc.security.idam.IdamComponent;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.Collection;
@@ -23,12 +23,12 @@ public class SecurityUtils {
     private static final String BEARER = "Bearer ";
 
     private final AuthTokenGenerator authTokenGenerator;
-    private final IdamRepository idamRepository;
+    private final IdamComponent idamComponent;
 
     @Autowired
-    public SecurityUtils(final AuthTokenGenerator authTokenGenerator, IdamRepository idamRepository) {
+    public SecurityUtils(final AuthTokenGenerator authTokenGenerator, IdamComponent idamComponent) {
         this.authTokenGenerator = authTokenGenerator;
-        this.idamRepository = idamRepository;
+        this.idamComponent = idamComponent;
     }
 
     public String getS2SToken() {
@@ -48,9 +48,9 @@ public class SecurityUtils {
     }
 
     public UserInfo getUserInfo() {
-        UserInfo userInfo = idamRepository.getUserInfo(getUserToken());
+        UserInfo userInfo = idamComponent.getUserInfo(getUserToken());
         if (userInfo != null) {
-            log.info("SecurityUtils retrieved user info from idamRepository. User Id={}. Roles={}.",
+            log.info("SecurityUtils retrieved user info from idamComponent. User Id={}. Roles={}.",
                      userInfo.getUid(),
                      userInfo.getRoles());
         }
@@ -58,7 +58,8 @@ public class SecurityUtils {
     }
 
     public String getUserId() {
-        return getUserInfo().getUid();
+        UserInfo userInfo = getUserInfo();
+        return (userInfo != null ? userInfo.getUid() : null);
     }
 
     public String getUserToken() {

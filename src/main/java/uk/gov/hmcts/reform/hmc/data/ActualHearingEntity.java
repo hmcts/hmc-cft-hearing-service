@@ -19,7 +19,6 @@ import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 import uk.gov.hmcts.reform.hmc.model.HearingResultType;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -27,14 +26,12 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Data
-public class ActualHearingEntity extends BaseEntity implements Serializable {
-
-    private static final long serialVersionUID = -6230201524807926703L;
+public class ActualHearingEntity extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "actual_hearing_id_seq_generator")
-    @SequenceGenerator(name = "actual_hearing_id_seq_generator", 
+    @SequenceGenerator(name = "actual_hearing_id_seq_generator",
         sequenceName = "actual_hearing_id_seq", allocationSize = 1)
     @Column(name = "actual_hearing_id")
     private Long actualHearingId;

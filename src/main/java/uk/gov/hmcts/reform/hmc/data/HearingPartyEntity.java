@@ -33,7 +33,7 @@ import java.util.List;
 @SecondaryTable(name = "CASE_HEARING_REQUEST",
     pkJoinColumns = {
         @PrimaryKeyJoinColumn(name = "CASE_HEARING_ID")})
-public class HearingPartyEntity extends BaseEntity implements Serializable, Cloneable {
+public class HearingPartyEntity extends BaseEntity implements Serializable {
 
     private static final long serialVersionUID = -1378995263864233869L;
 
@@ -42,9 +42,9 @@ public class HearingPartyEntity extends BaseEntity implements Serializable, Clon
     private CaseHearingRequestEntity caseHearing;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, 
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,
         generator = "tech_party_id_seq_generator")
-    @SequenceGenerator(name = "tech_party_id_seq_generator", 
+    @SequenceGenerator(name = "tech_party_id_seq_generator",
         sequenceName = "tech_party_id_seq", allocationSize = 1)
     @Column(name = "tech_party_id", nullable = false)
     private Long techPartyId;
@@ -91,93 +91,92 @@ public class HearingPartyEntity extends BaseEntity implements Serializable, Clon
         this.partyRelationshipDetailsEntity =  original.partyRelationshipDetailsEntity;
     }
 
-    @Override
-    public Object clone() throws CloneNotSupportedException {
-        HearingPartyEntity cloned = (HearingPartyEntity) super.clone();
-        cloneUnavailability(cloned);
-        cloneContactDetails(cloned);
-        cloneReasonableAdjustments(cloned);
-        cloneIndividualDetails(cloned);
-        cloneOrganisationDetails(cloned);
-        clonePartyRelationshipDetails(cloned);
-        cloned.setTechPartyId(null);
-        return cloned;
+    public HearingPartyEntity copyForNewRequest() {
+        HearingPartyEntity copy = new HearingPartyEntity(this);
+        copyUnavailability(copy);
+        copyContactDetails(copy);
+        copyReasonableAdjustments(copy);
+        copyIndividualDetails(copy);
+        copyOrganisationDetails(copy);
+        copyPartyRelationshipDetails(copy);
+        copy.setTechPartyId(null);
+        return copy;
     }
 
-    private void cloneIndividualDetails(HearingPartyEntity cloned) {
+    private void copyIndividualDetails(HearingPartyEntity copy) {
         //IndividualDetailEntity
-        if (null != cloned.getIndividualDetailEntity()) {
-            IndividualDetailEntity clonedSubValue = new IndividualDetailEntity(cloned.getIndividualDetailEntity());
-            clonedSubValue.setId(null);
-            clonedSubValue.setHearingParty(cloned);
-            cloned.setIndividualDetailEntity(clonedSubValue);
+        if (null != copy.getIndividualDetailEntity()) {
+            IndividualDetailEntity copySubValue = new IndividualDetailEntity(copy.getIndividualDetailEntity());
+            copySubValue.setId(null);
+            copySubValue.setHearingParty(copy);
+            copy.setIndividualDetailEntity(copySubValue);
         }
     }
 
-    private void cloneOrganisationDetails(HearingPartyEntity cloned) {
+    private void copyOrganisationDetails(HearingPartyEntity copy) {
         //OrganisationDetailEntity
-        if (null != cloned.getOrganisationDetailEntity()) {
-            OrganisationDetailEntity clonedSubValue =
-                 new OrganisationDetailEntity(cloned.getOrganisationDetailEntity());
-            clonedSubValue.setId(null);
-            clonedSubValue.setHearingParty(cloned);
-            cloned.setOrganisationDetailEntity(clonedSubValue);
+        if (null != copy.getOrganisationDetailEntity()) {
+            OrganisationDetailEntity copySubValue =
+                 new OrganisationDetailEntity(copy.getOrganisationDetailEntity());
+            copySubValue.setId(null);
+            copySubValue.setHearingParty(copy);
+            copy.setOrganisationDetailEntity(copySubValue);
         }
     }
 
-    private void cloneUnavailability(HearingPartyEntity cloned) {
+    private void copyUnavailability(HearingPartyEntity copy) {
         //UnavailabilityEntity
         List<UnavailabilityEntity> unavailabilityEntityList = new ArrayList<>();
-        if (null != cloned.getUnavailabilityEntity()) {
-            for (UnavailabilityEntity ue : cloned.getUnavailabilityEntity()) {
-                UnavailabilityEntity clonedSubValue = new UnavailabilityEntity(ue);
-                clonedSubValue.setId(null);
-                clonedSubValue.setHearingParty(cloned);
-                unavailabilityEntityList.add(clonedSubValue);
+        if (null != copy.getUnavailabilityEntity()) {
+            for (UnavailabilityEntity ue : copy.getUnavailabilityEntity()) {
+                UnavailabilityEntity copySubValue = new UnavailabilityEntity(ue);
+                copySubValue.setId(null);
+                copySubValue.setHearingParty(copy);
+                unavailabilityEntityList.add(copySubValue);
             }
         }
-        cloned.setUnavailabilityEntity(unavailabilityEntityList);
+        copy.setUnavailabilityEntity(unavailabilityEntityList);
     }
 
-    private void cloneContactDetails(HearingPartyEntity cloned) {
+    private void copyContactDetails(HearingPartyEntity copy) {
         //ContactDetailsEntity
         List<ContactDetailsEntity> contactDetailsEntityList = new ArrayList<>();
-        if (null != cloned.getContactDetailsEntity()) {
-            for (ContactDetailsEntity cde : cloned.getContactDetailsEntity()) {
-                ContactDetailsEntity clonedSubValue =  new ContactDetailsEntity(cde);
-                clonedSubValue.setId(null);
-                clonedSubValue.setHearingParty(cloned);
-                contactDetailsEntityList.add(clonedSubValue);
+        if (null != copy.getContactDetailsEntity()) {
+            for (ContactDetailsEntity cde : copy.getContactDetailsEntity()) {
+                ContactDetailsEntity copySubValue =  new ContactDetailsEntity(cde);
+                copySubValue.setId(null);
+                copySubValue.setHearingParty(copy);
+                contactDetailsEntityList.add(copySubValue);
             }
         }
-        cloned.setContactDetailsEntity(contactDetailsEntityList);
+        copy.setContactDetailsEntity(contactDetailsEntityList);
     }
 
-    private void cloneReasonableAdjustments(HearingPartyEntity cloned) {
+    private void copyReasonableAdjustments(HearingPartyEntity copy) {
         //ReasonableAdjustmentsEntity
         List<ReasonableAdjustmentsEntity> reasonableAdjustmentsEntityList = new ArrayList<>();
-        if (null != cloned.getReasonableAdjustmentsEntity()) {
-            for (ReasonableAdjustmentsEntity rae : cloned.getReasonableAdjustmentsEntity()) {
-                ReasonableAdjustmentsEntity clonedSubValue = new ReasonableAdjustmentsEntity(rae);
-                clonedSubValue.setId(null);
-                clonedSubValue.setHearingParty(cloned);
-                reasonableAdjustmentsEntityList.add(clonedSubValue);
+        if (null != copy.getReasonableAdjustmentsEntity()) {
+            for (ReasonableAdjustmentsEntity rae : copy.getReasonableAdjustmentsEntity()) {
+                ReasonableAdjustmentsEntity copySubValue = new ReasonableAdjustmentsEntity(rae);
+                copySubValue.setId(null);
+                copySubValue.setHearingParty(copy);
+                reasonableAdjustmentsEntityList.add(copySubValue);
             }
         }
-        cloned.setReasonableAdjustmentsEntity(reasonableAdjustmentsEntityList);
+        copy.setReasonableAdjustmentsEntity(reasonableAdjustmentsEntityList);
     }
 
-    private void clonePartyRelationshipDetails(HearingPartyEntity cloned) {
+    private void copyPartyRelationshipDetails(HearingPartyEntity copy) {
         //PartyRelationshipDetailsEntity
         List<PartyRelationshipDetailsEntity> partyRelationshipDetailsEntityList = new ArrayList<>();
-        if (null != cloned.getPartyRelationshipDetailsEntity()) {
-            for (PartyRelationshipDetailsEntity prde : cloned.getPartyRelationshipDetailsEntity()) {
-                PartyRelationshipDetailsEntity clonedSubValue = new PartyRelationshipDetailsEntity(prde);
-                clonedSubValue.setPartyRelationshipDetailsId(null);
-                clonedSubValue.setSourceTechParty(cloned);
-                partyRelationshipDetailsEntityList.add(clonedSubValue);
+        if (null != copy.getPartyRelationshipDetailsEntity()) {
+            for (PartyRelationshipDetailsEntity prde : copy.getPartyRelationshipDetailsEntity()) {
+                PartyRelationshipDetailsEntity copySubValue = new PartyRelationshipDetailsEntity(prde);
+                copySubValue.setPartyRelationshipDetailsId(null);
+                copySubValue.setSourceTechParty(copy);
+                partyRelationshipDetailsEntityList.add(copySubValue);
             }
         }
-        cloned.setPartyRelationshipDetailsEntity(partyRelationshipDetailsEntityList);
+        copy.setPartyRelationshipDetailsEntity(partyRelationshipDetailsEntityList);
     }
 }

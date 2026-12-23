@@ -9,8 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import uk.gov.hmcts.reform.hmc.client.hmi.HearingCaseStatus;
 import uk.gov.hmcts.reform.hmc.client.hmi.HearingCode;
 
@@ -26,13 +24,11 @@ class HearingCodeEnumPatternValidatorTest {
 
     static Validator validator;
 
-    private static final Logger logger = LoggerFactory.getLogger(HearingCodeEnumPatternValidatorTest.class);
-
     @Mock
     private ConstraintValidatorContext constraintValidatorContext;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();

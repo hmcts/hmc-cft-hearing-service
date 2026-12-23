@@ -40,7 +40,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -72,7 +71,7 @@ class HmiHearingResponseMapperTest {
     private static HmiHearingResponseMapper hmiHearingResponseMapper;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hmiHearingResponseMapper = new HmiHearingResponseMapper();
     }
@@ -420,7 +419,7 @@ class HmiHearingResponseMapperTest {
 
     private static void assertHearingDayDetails(HearingResponseEntity hearingResponseEntity,
                                                 List<HearingSession> hearingSessions) {
-        hearingSessions.stream().forEach(hearingSession -> {
+        hearingSessions.forEach(hearingSession -> {
             assertThat(
                 hearingResponseEntity
                     .getHearingDayDetails().stream()
@@ -434,7 +433,7 @@ class HmiHearingResponseMapperTest {
                 is(true)
             );
         });
-        hearingResponseEntity.getHearingDayDetails().stream()
+        hearingResponseEntity.getHearingDayDetails()
             .forEach(hearingDayDetailsEntity -> {
                 assertThat(hearingDayDetailsEntity.getRoomId(), is("multiDayRoomName"));
                 assertThat(hearingDayDetailsEntity.getVenueId(), is(nullValue()));
@@ -1041,7 +1040,7 @@ class HmiHearingResponseMapperTest {
                     List.of(hearingAttendee),
                     List.of(hearingJoh)
                 ))
-                .collect(Collectors.toList());
+                .toList();
 
         hearing.setHearingSessions(hearingSessions);
 

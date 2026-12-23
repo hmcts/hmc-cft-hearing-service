@@ -20,9 +20,9 @@ public class HearingMapper {
     private static final int ROUND_VALUE = 5;
     private final CaseHearingRequestMapper caseHearingRequestMapper;
 
-    private PartyDetailMapper partyDetailMapper;
+    private final PartyDetailMapper partyDetailMapper;
 
-    private HearingDetailsMapper hearingDetailsMapper;
+    private final HearingDetailsMapper hearingDetailsMapper;
 
     @Autowired
     public HearingMapper(CaseHearingRequestMapper caseHearingRequestMapper,

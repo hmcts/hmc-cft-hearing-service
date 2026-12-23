@@ -374,6 +374,8 @@ class HearingManagementControllerTest {
                                                                              HearingStatus.LISTED.name()));
             when(hearingManagementService.getCaseSearchResults(any(), any(), any())).thenReturn(cases);
 
+            @SuppressWarnings("java:S5738")
+            // HMAN-1109 - verified that the deprecated GET /hearings is still in use
             List<GetHearingsResponse> hearingsResponseList =
                 controller.getHearingsForListOfCases(ccdCaseRefs, null, "AAT_PRIVATE");
             verify(hearingManagementService).getHearings(any(), any());
@@ -395,6 +397,8 @@ class HearingManagementControllerTest {
                     .thenReturn(TestingUtil.getHearingsResponseWhenDataIsPresent(dataStoreCaseDetails.getId(), null));
             }
 
+            @SuppressWarnings("java:S5738")
+            // HMAN-1109 - verified that the deprecated GET /hearings is still in use
             List<GetHearingsResponse> hearingsResponseList =
                 controller.getHearingsForListOfCases(ccdCaseRefs, null, "AAT_PRIVATE");
             verify(hearingManagementService).getHearings(any(), any());

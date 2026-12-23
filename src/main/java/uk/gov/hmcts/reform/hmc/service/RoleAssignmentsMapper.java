@@ -27,12 +27,13 @@ public interface RoleAssignmentsMapper {
         return roleAssignments != null ? roleAssignments : new RoleAssignments();
     }
 
+    @Mapping(source = "roleAssignmentResources", target = "roleAssignmentList")
     RoleAssignments toRoleAssignments(RoleAssignmentResponse roleAssignmentResponse);
 
 
     // additional maps which support the primary toRoleAssignments calls
 
-    @Mapping(source = "requestedRoles", target = "roleAssignments")
+    @Mapping(source = "requestedRoles", target = "roleAssignmentList")
     RoleAssignments map(RoleAssignmentRequestResource roleAssignmentRequest);
 
     List<RoleAssignment> map(List<RoleAssignmentResource> roleAssignmentResources);

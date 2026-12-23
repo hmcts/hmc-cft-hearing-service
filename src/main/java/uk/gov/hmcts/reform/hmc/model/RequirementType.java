@@ -18,9 +18,8 @@ public enum RequirementType {
     }
 
     public static RequirementType getByLabel(String label) {
-        RequirementType requirementType = Arrays.stream(RequirementType.values())
+        return Arrays.stream(RequirementType.values())
             .filter(eachRequirement -> eachRequirement.toString().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny().orElse(null);
-        return requirementType;
     }
 }

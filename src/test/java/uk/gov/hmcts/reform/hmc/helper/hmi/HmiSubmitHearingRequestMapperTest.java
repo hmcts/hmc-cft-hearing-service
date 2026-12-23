@@ -28,7 +28,6 @@ import static org.mockito.Mockito.when;
 class HmiSubmitHearingRequestMapperTest {
 
     private static final String PREFERRED_HEARING_CHANNEL = "PreferredHearingChannel";
-    private static final Long HEARING_ID = 1L;
 
     @Mock
     private HmiCaseDetailsMapper hmiCaseDetailsMapper;

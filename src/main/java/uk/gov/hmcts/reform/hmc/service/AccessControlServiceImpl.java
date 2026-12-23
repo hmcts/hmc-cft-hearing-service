@@ -114,7 +114,7 @@ public class AccessControlServiceImpl implements AccessControlService {
 
     private List<RoleAssignment> verifyRoleAccess(List<String> requiredRoles) {
         RoleAssignments roleAssignments = roleAssignmentService.getRoleAssignments(securityUtils.getUserId());
-        if (roleAssignments.getRoleAssignments().isEmpty()) {
+        if (roleAssignments.getRoleAssignmentList().isEmpty()) {
             throw new ResourceNotFoundException(String.format(ROLE_ASSIGNMENTS_NOT_FOUND, securityUtils.getUserId()));
         }
         List<RoleAssignment> filteredRoleAssignments = filterRoleAssignments(roleAssignments);
@@ -143,7 +143,7 @@ public class AccessControlServiceImpl implements AccessControlService {
         if (!requiredRoles.isEmpty()) {
             requiredRoleAssignments = filteredRoleAssignments.stream()
                 .filter(roleAssignment -> requiredRoles.contains(roleAssignment.getRoleName()))
-                .collect(Collectors.toList());
+                .toList();
 
             if (requiredRoleAssignments.isEmpty()) {
                 throw new InvalidRoleAssignmentException(ROLE_ASSIGNMENT_MISSING_REQUIRED);
@@ -169,12 +169,12 @@ public class AccessControlServiceImpl implements AccessControlService {
     }
 
     private List<RoleAssignment> filterRoleAssignments(RoleAssignments roleAssignments) {
-        return roleAssignments.getRoleAssignments()
+        return roleAssignments.getRoleAssignmentList()
             .stream()
             .filter(RoleAssignment::isNotExpiredRoleAssignment)
             .filter(roleAssignment -> roleAssignment.getRoleType().equalsIgnoreCase("ORGANISATION")
                 && HMC_ROLE_NAMES.contains(roleAssignment.getRoleName()))
-            .collect(Collectors.toList());
+            .toList();
     }
 
     private List<RoleAssignment> checkRoleAssignmentMatchesCaseDetails(DataStoreCaseDetails caseDetails,
@@ -182,7 +182,7 @@ public class AccessControlServiceImpl implements AccessControlService {
         return roleAssignments.stream()
             .filter(roleAssignment -> checkJurisdiction(roleAssignment.getAttributes(), caseDetails.getJurisdiction())
                 && checkCaseType(roleAssignment.getAttributes(), caseDetails.getCaseTypeId()))
-            .collect(Collectors.toList());
+            .toList();
 
     }
 

@@ -1,6 +1,9 @@
 package uk.gov.hmcts.reform.hmc.helper;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.gov.hmcts.reform.hmc.data.HearingPartyEntity;
 import uk.gov.hmcts.reform.hmc.data.UnavailabilityEntity;
 import uk.gov.hmcts.reform.hmc.exceptions.BadRequestException;
@@ -38,41 +41,24 @@ class UnAvailabilityDetailMapperTest {
         assertEquals(DayOfWeekUnAvailableType.PM, entities.get(2).getDayOfWeekUnavailableType());
     }
 
-    @Test
-    void shouldThrowErrorWhenUnavailabilityTypeIsEmpty() {
+
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "random")
+    void shouldThrowErrorWhenUnavailabilityTypeIsInvalid(String unavailabilityType) {
         UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails("");
+        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails(unavailabilityType);
         PartyDetails partyDetail = new PartyDetails();
         partyDetail.setUnavailabilityRanges(rangeDetails);
         HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
+
         Exception exception = assertThrows(BadRequestException.class, () ->
             mapper.modelToEntity(partyDetail, hearingPartyEntity));
+
         assertEquals("unsupported type for unavailability type", exception.getMessage());
     }
 
-    @Test
-    void shouldThrowErrorWhenUnavailabilityTypeIsNull() {
-        UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails(null);
-        PartyDetails partyDetail = new PartyDetails();
-        partyDetail.setUnavailabilityRanges(rangeDetails);
-        HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
-        Exception exception = assertThrows(BadRequestException.class, () ->
-            mapper.modelToEntity(partyDetail, hearingPartyEntity));
-        assertEquals("unsupported type for unavailability type", exception.getMessage());
-    }
-
-    @Test
-    void shouldThrowErrorWhenUnavailabilityTypeIsInvalid() {
-        UnAvailabilityDetailMapper mapper = new UnAvailabilityDetailMapper();
-        List<UnavailabilityRanges> rangeDetails = getUnAvailabilityRangeDetails("random");
-        PartyDetails partyDetail = new PartyDetails();
-        partyDetail.setUnavailabilityRanges(rangeDetails);
-        HearingPartyEntity hearingPartyEntity = new HearingPartyEntity();
-        Exception exception = assertThrows(BadRequestException.class, () ->
-            mapper.modelToEntity(partyDetail, hearingPartyEntity));
-        assertEquals("unsupported type for unavailability type", exception.getMessage());
-    }
 
     @Test
     void modelToEntityTest_RangeDetailsEmpty() {

@@ -102,7 +102,7 @@ public class HmiHearingResponseMapper {
             hearingSessionWithEarliestStartTime.setHearingEndTime(hearingSessionWithLatestEndTime.getHearingEndTime());
 
             return hearingSessionWithEarliestStartTime;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 
     private void setHearingDayDetails(HearingResponseEntity hearingResponseEntity,

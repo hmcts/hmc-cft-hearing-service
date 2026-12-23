@@ -36,7 +36,7 @@ class LinkedHearingStatusAuditServiceTest {
     LinkedHearingStatusAuditRepository linkedHearingStatusAuditRepository;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         linkedHearingStatusAuditService =
             new LinkedHearingStatusAuditServiceImpl(linkedHearingStatusAuditRepository, objectMapperService);

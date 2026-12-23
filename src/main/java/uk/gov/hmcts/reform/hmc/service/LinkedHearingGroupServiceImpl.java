@@ -30,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 
 import static uk.gov.hmcts.reform.hmc.constants.Constants.CREATE_LINKED_HEARING_REQUEST;
 import static uk.gov.hmcts.reform.hmc.constants.Constants.DELETE_LINKED_HEARING_REQUEST;
@@ -105,7 +104,7 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
                                             HMC, null, hearingEntities);
         } catch (BadFutureHearingRequestException requestException) {
             futureHearingsLinkedHearingGroupService.deleteLinkedHearingGroups(
-                linkedHearingGroup.getLinkedHearingGroup().getGroupClientReference(),
+                linkedHearingGroup.getHearingGroup().getGroupClientReference(),
                 hearingLinkGroupRequest
             );
             JsonNode errorDescription = objectMapper.convertValue(REJECTED_BY_LIST_ASSIST, JsonNode.class);
@@ -114,7 +113,7 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
             throw new BadRequestException(REJECTED_BY_LIST_ASSIST);
         } catch (FutureHearingServerException serverException) {
             futureHearingsLinkedHearingGroupService.deleteLinkedHearingGroups(
-                linkedHearingGroup.getLinkedHearingGroup().getGroupClientReference(),
+                linkedHearingGroup.getHearingGroup().getGroupClientReference(),
                 hearingLinkGroupRequest
             );
             JsonNode errorDescription = objectMapper.convertValue(LIST_ASSIST_FAILED_TO_RESPOND, JsonNode.class);
@@ -190,37 +189,42 @@ public class LinkedHearingGroupServiceImpl implements LinkedHearingGroupService 
     @Override
     @Transactional
     public void deleteLinkedHearingGroup(String requestId, String clientS2SToken) {
-        Long linkedGroupId = linkedHearingValidator.validateHearingGroup(requestId);
+        LinkedGroupDetails linkedGroupDetails = linkedHearingValidator.validateHearingGroup(requestId);
+        Long linkedGroupId = linkedGroupDetails.getLinkedGroupId();
         List<HearingEntity> linkedGroupHearings = hearingRepository.findByLinkedGroupId(linkedGroupId);
-        Optional<LinkedGroupDetails> linkedGroupDetailsOptional = linkedGroupDetailsRepository.findById(linkedGroupId);
-        LinkedGroupDetails linkedGroupDetails;
-        linkedGroupDetails = (linkedGroupDetailsOptional.isPresent()) ? linkedGroupDetailsOptional.get() : null;
 
-        invokeLinkedHearingAuditService(clientS2SToken,linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, null,
-                                        HMC, null, linkedGroupHearings);
-        if (linkedGroupDetails != null) {
-            futureHearingsLinkedHearingGroupService
-                .processDeleteHearingRequest(linkedGroupHearings, linkedGroupDetails);
-            try {
-                futureHearingRepository.deleteLinkedHearingGroup(linkedGroupDetails.getRequestId());
-                log.debug(LIST_ASSIST_SUCCESSFUL_RESPONSE);
-                unlinkHearingsFromGroup(linkedGroupHearings);
-                linkedGroupDetailsRepository.delete(linkedGroupDetails);
-                invokeLinkedHearingAuditService(FH,linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, SUCCESS_STATUS,
-                                                HMC, null, linkedGroupHearings);
-            } catch (BadFutureHearingRequestException requestException) {
-                futureHearingsLinkedHearingGroupService.processDeleteHearingResponse(linkedGroupDetails);
-                JsonNode errorDescription = objectMapper.convertValue(REJECTED_BY_LIST_ASSIST, JsonNode.class);
-                invokeLinkedHearingAuditService(FH,linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, LA_FAILURE_STATUS,
-                                                HMC, errorDescription, linkedGroupHearings);
-                throw new BadRequestException(REJECTED_BY_LIST_ASSIST);
-            } catch (FutureHearingServerException serverException) {
-                futureHearingsLinkedHearingGroupService.processDeleteHearingResponse(linkedGroupDetails);
-                JsonNode errorDescription = objectMapper.convertValue(LIST_ASSIST_FAILED_TO_RESPOND, JsonNode.class);
-                invokeLinkedHearingAuditService(FH,linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST,
-                                                LA_FAILURE_SERVER_STATUS, HMC, errorDescription, linkedGroupHearings);
-                throw new BadRequestException(LIST_ASSIST_FAILED_TO_RESPOND);
-            }
+        invokeLinkedHearingAuditService(
+            clientS2SToken, linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, null,
+            HMC, null, linkedGroupHearings
+        );
+
+        futureHearingsLinkedHearingGroupService
+            .processDeleteHearingRequest(linkedGroupHearings, linkedGroupDetails);
+        try {
+            futureHearingRepository.deleteLinkedHearingGroup(linkedGroupDetails.getRequestId());
+            log.debug(LIST_ASSIST_SUCCESSFUL_RESPONSE);
+            unlinkHearingsFromGroup(linkedGroupHearings);
+            linkedGroupDetailsRepository.delete(linkedGroupDetails);
+            invokeLinkedHearingAuditService(
+                FH, linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, SUCCESS_STATUS,
+                HMC, null, linkedGroupHearings
+            );
+        } catch (BadFutureHearingRequestException requestException) {
+            futureHearingsLinkedHearingGroupService.processDeleteHearingResponse(linkedGroupDetails);
+            JsonNode errorDescription = objectMapper.convertValue(REJECTED_BY_LIST_ASSIST, JsonNode.class);
+            invokeLinkedHearingAuditService(
+                FH, linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST, LA_FAILURE_STATUS,
+                HMC, errorDescription, linkedGroupHearings
+            );
+            throw new BadRequestException(REJECTED_BY_LIST_ASSIST);
+        } catch (FutureHearingServerException serverException) {
+            futureHearingsLinkedHearingGroupService.processDeleteHearingResponse(linkedGroupDetails);
+            JsonNode errorDescription = objectMapper.convertValue(LIST_ASSIST_FAILED_TO_RESPOND, JsonNode.class);
+            invokeLinkedHearingAuditService(
+                FH, linkedGroupDetails, DELETE_LINKED_HEARING_REQUEST,
+                LA_FAILURE_SERVER_STATUS, HMC, errorDescription, linkedGroupHearings
+            );
+            throw new BadRequestException(LIST_ASSIST_FAILED_TO_RESPOND);
         }
     }
 

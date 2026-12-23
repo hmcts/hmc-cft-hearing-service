@@ -17,10 +17,9 @@ public enum CaseCategoryType {
     }
 
     public static CaseCategoryType getByLabel(String label) {
-        CaseCategoryType category = Arrays.stream(CaseCategoryType.values())
+        return Arrays.stream(CaseCategoryType.values())
             .filter(eachCategory -> eachCategory.toString().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny().orElse(null);
-        return category;
     }
 
 

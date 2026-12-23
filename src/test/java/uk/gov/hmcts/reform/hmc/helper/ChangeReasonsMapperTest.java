@@ -5,7 +5,6 @@ import uk.gov.hmcts.reform.hmc.data.CaseHearingRequestEntity;
 import uk.gov.hmcts.reform.hmc.data.ChangeReasonsEntity;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +23,7 @@ class ChangeReasonsMapperTest {
                 () -> assertTrue(
                         entities.stream()
                                 .map(ChangeReasonsEntity::getChangeReasonType)
-                                .collect(Collectors.toList())
+                                .toList()
                                 .containsAll(changeReasons)
                 )
         );

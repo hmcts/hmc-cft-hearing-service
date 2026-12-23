@@ -57,7 +57,7 @@ class HearingStatusAuditServiceImplTest {
     final String clientS2SToken = "Test Service";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         hearingStatusAuditService =
             new HearingStatusAuditServiceImpl(hearingStatusAuditRepository);
@@ -174,7 +174,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -190,7 +190,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -248,7 +248,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -284,7 +284,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -300,7 +300,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -316,7 +316,7 @@ class HearingStatusAuditServiceImplTest {
                     .useCurrentTimestamp(false)
                     .build();
             hearingStatusAuditService.saveAuditTriageDetailsWithUpdatedDateOrCurrentDate(context);
-            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());;
+            assertAuditDetailsWhenCurrentTimeStampIsFalse(context.getHearingEntity().getUpdatedDateTime());
         }
 
         @Test
@@ -354,8 +354,7 @@ class HearingStatusAuditServiceImplTest {
 
     private HearingStatusAuditEntity getHearingStatusAuditEntity() {
         verify(hearingStatusAuditRepository).save(hearingStatusAuditEntityCaptor.capture());
-        HearingStatusAuditEntity savedEntity = hearingStatusAuditEntityCaptor.getValue();
-        return savedEntity;
+        return hearingStatusAuditEntityCaptor.getValue();
     }
 
     private static HearingEntity getHearingEntity() {

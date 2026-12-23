@@ -18,9 +18,8 @@ public enum LocationType {
     }
 
     public static LocationType getByLabel(String label) {
-        LocationType location = Arrays.stream(LocationType.values())
+        return Arrays.stream(LocationType.values())
             .filter(eachLocation -> eachLocation.toString().toLowerCase(Locale.ROOT)
                 .equals(label.toLowerCase(Locale.ROOT))).findAny().orElse(null);
-        return location;
     }
 }

@@ -324,9 +324,6 @@ class ListingMapperTest {
     void shouldReturnListingWithOtherConsiderationsAC04() {
         HearingDetails hearingDetails = buildHearingDetails(150);
         hearingDetails.setFacilitiesRequired(List.of("randomReasonableAdjustment"));
-        Optional<RoomAttribute> roomAttribute =
-            TestingUtil.getRoomAttribute("RoomCode1", "Name1",
-                "ReasonableAdjustment1", false);
         when(roomAttributesService.findByRoomAttributeCode("randomReasonableAdjustment"))
             .thenReturn(Optional.empty());
         when(roomAttributesService.findByReasonableAdjustmentCode("randomReasonableAdjustment"))

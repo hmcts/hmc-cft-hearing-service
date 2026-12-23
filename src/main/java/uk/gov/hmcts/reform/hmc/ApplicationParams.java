@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.hmc;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import lombok.Getter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.hmc.config.RoleAssignmentUrlManager;
@@ -19,7 +18,6 @@ import java.util.List;
 @Singleton
 public class ApplicationParams {
 
-    @Autowired
     private RoleAssignmentUrlManager roleAssignmentUrlManager;
 
     @Value("${jms.servicebus.internal.queues.inbound.connection-string}")
@@ -76,6 +74,9 @@ public class ApplicationParams {
     @Value("#{'${supportTools.role-whitelist}'.split(',')}")
     private List<String> authorisedSupportToolRoles;
 
+    public ApplicationParams(RoleAssignmentUrlManager roleAssignmentUrlManager) {
+        this.roleAssignmentUrlManager = roleAssignmentUrlManager;
+    }
 
     public static String encode(final String stringToEncode) {
         try {

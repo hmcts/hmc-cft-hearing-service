@@ -14,15 +14,12 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Data;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Table(name = "actual_hearing_audit")
 @Entity
 @Data
-public class ActualHearingAuditEntity implements Serializable {
-
-    private static final long serialVersionUID = -7665052824202241967L;
+public class ActualHearingAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE,
